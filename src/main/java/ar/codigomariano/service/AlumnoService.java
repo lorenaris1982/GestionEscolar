@@ -14,6 +14,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
+import ar.codigomariano.exception.AlumnoNoEncontradoException;
 
 @Service
 public class AlumnoService {
@@ -159,6 +160,12 @@ public class AlumnoService {
     public List<Alumno> listarTodos() {
         return alumnoRepository.findAll();
         
+    }
+    
+    public Alumno buscarPorId(Long id) {
+    	    return alumnoRepository.findById(id)
+    	    		.orElseThrow(()-> new AlumnoNoEncontradoException("Alumno no encontrado"));
+    	    
     }
     
     public Alumno buscarPorDniYContrasena(String dni, String contrasena) {
