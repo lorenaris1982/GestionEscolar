@@ -52,14 +52,17 @@ public class AlumnoController {
     }
     
     @GetMapping("/alumno/portal")
-    public String mostrarPortal(HttpSession session, Model model) {
+    public String mostrarPortal(
+            org.springframework.security.core.Authentication authentication,
+            HttpSession session,
+            Model model) {
 
-        Alumno alumno = (Alumno) session.getAttribute("alumno");
+        Alumno alumno = alumnoService.buscarPorDni(authentication.getName());
 
+        session.setAttribute("alumno", alumno);
         model.addAttribute("alumno", alumno);
 
         return "portal-alumno";
     }
-    
     
 }

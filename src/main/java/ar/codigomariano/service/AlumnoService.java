@@ -175,6 +175,12 @@ public class AlumnoService {
                 .orElse(null);
     }
     
+    public Alumno buscarPorDni(String dni) {
+        return alumnoRepository.findByDni(dni)
+                .orElse(null);
+    }
+    
+    
     public Alumno actualizarDatosContacto(Long id, String mail, String telefono) {
 
         Alumno alumno = alumnoRepository.findById(id)
@@ -187,6 +193,12 @@ public class AlumnoService {
         );
 
         return alumnoRepository.save(alumno);
+    }
+    
+    public void actualizarContrasena(Long id, String contrasenaCodificada) {
+        Alumno alumno = buscarPorId(id);
+        alumno.setContrasena(contrasenaCodificada);
+        alumnoRepository.save(alumno);
     }
     
 }
