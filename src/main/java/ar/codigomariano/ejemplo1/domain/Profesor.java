@@ -1,5 +1,11 @@
 package ar.codigomariano.ejemplo1.domain;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "profesor")
+
 public class Profesor extends Usuario {
 
     private String especialidad;
@@ -13,7 +19,7 @@ public class Profesor extends Usuario {
         super(nombre, apellido, dni);
 
         this.especialidad = especialidad;
-    }
+    }     
 
     public String getEspecialidad() {
         return especialidad;
@@ -24,6 +30,8 @@ public class Profesor extends Usuario {
 		
 	}
     
-    
+    protected Profesor() {
+        super();
+    }
     
 }

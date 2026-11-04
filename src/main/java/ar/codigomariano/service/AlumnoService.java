@@ -15,14 +15,24 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
 import ar.codigomariano.exception.AlumnoNoEncontradoException;
+import ar.codigomariano.ejemplo1.domain.IdentidadUsuario;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Service
 public class AlumnoService {
 
     private final AlumnoRepository alumnoRepository;
+    private final IdentidadUsuarioService identidadUsuarioService;
+    private final PasswordEncoder passwordEncoder;
+    
+    public AlumnoService(
+            AlumnoRepository alumnoRepository,
+            IdentidadUsuarioService identidadUsuarioService, PasswordEncoder passwordEncoder) {
 
-    public AlumnoService(AlumnoRepository alumnoRepository) {
         this.alumnoRepository = alumnoRepository;
+        this.identidadUsuarioService = identidadUsuarioService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public Alumno guardar(Alumno alumno) {
@@ -152,9 +162,21 @@ public class AlumnoService {
     	        "El teléfono debe contener entre 8 y 15 números");
     	}
     	
+    	String contrasenaCodificada =
+    	        passwordEncoder.encode(alumno.getContrasena());
+
+    	IdentidadUsuario identidad =
+    	        identidadUsuarioService.obtenerOCrearIdentidad(
+    	                alumno.getDni(),
+    	                contrasenaCodificada
+    	        );
+
+    	alumno.setIdentidad(identidad);
+    	alumno.setContrasena(contrasenaCodificada);
+
+    	return alumnoRepository.save(alumno);
     	
     	
-        return alumnoRepository.save(alumno);
     }
     
     public List<Alumno> listarTodos() {

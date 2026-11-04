@@ -4,6 +4,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.JoinColumn;
 
 @MappedSuperclass
 public abstract class Usuario {
@@ -40,6 +42,10 @@ public abstract class Usuario {
     	this.telefono=telefono;
     }
     
+    public void activar() {
+        this.estado = ESTADO_ACTIVO;
+    }
+    
     public String getNombre() {
         return nombre;
     }
@@ -64,7 +70,7 @@ public abstract class Usuario {
         return telefono;
     }
     
-    
+  
     
     public void mostrarInformacion() {
         System.out.println("Nombre: " + nombre);
@@ -81,7 +87,21 @@ public abstract class Usuario {
     public Long getId() {
         return id;
     }
+    
+    @ManyToOne
+    @JoinColumn(name = "identidad_usuario_id")
+    private IdentidadUsuario identidad;
+    
+    public IdentidadUsuario getIdentidad() {
+        return identidad;
+    }
+    
+    public void setIdentidad(IdentidadUsuario identidad) {
+        this.identidad = identidad;
+    }
 }
+    
+   
 
 
 

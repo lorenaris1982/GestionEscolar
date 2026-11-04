@@ -1,13 +1,14 @@
+
 package ar.codigomariano;
 
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
-import ar.codigomariano.ejemplo1.domain.Alumno;
 import ar.codigomariano.service.AlumnoService;
+import ar.codigomariano.service.AdministradorGeneralService;
 
 @SpringBootApplication
 public class GestionEscolarApplication {
@@ -16,53 +17,54 @@ public class GestionEscolarApplication {
         SpringApplication.run(GestionEscolarApplication.class, args);
     }
 
+    @Bean
+    CommandLineRunner ejecutar(
+            AlumnoService alumnoService,
+            AdministradorGeneralService administradorGeneralService,
+            PasswordEncoder passwordEncoder) {
 
-@Bean
-CommandLineRunner ejecutar(
-        AlumnoService alumnoService,
-        PasswordEncoder passwordEncoder) {
+        return args -> {
 
-    return args -> {
-    	
-    	
+            String dni = System.getenv("ADMIN_GENERAL_DNI");
+            String contrasena = System.getenv("ADMIN_GENERAL_PASSWORD");
+            String nombre = System.getenv("ADMIN_GENERAL_NOMBRE");
+            String apellido = System.getenv("ADMIN_GENERAL_APELLIDO");
 
-   /*    if (alumnoService.buscarPorDni("34567898") == null) {
+            if (dni != null && contrasena != null
+                    && nombre != null && apellido != null) {
 
-            Alumno alumno = new Alumno(
-                    "Ana",
-                    "Perez",
-                    "34567898",
-                    "34567898",
-                    "5",
-                    "A",
-                    "Mañana"
-            );
+                if (administradorGeneralService
+                        .buscarPorDni(dni).isEmpty()) {
 
-            alumno.completarDatos(
-                    "31/05/2010",
-                    "ana@email.com",
-                    "11223348"
-            );
+                    administradorGeneralService
+                            .crearAdministradorGeneral(
+                                    nombre,
+                                    apellido,
+                                    dni,
+                                    contrasena);
 
-            alumno.setContrasena(passwordEncoder.encode("123456"));
+                    System.out.println(
+                            "Administrador General creado correctamente.");
+                } else {
+                    System.out.println(
+                            "El Administrador General ya existe.");
+                }
 
-            Alumno guardado = alumnoService.guardar(alumno);
+            } else {
+                System.out.println(
+                        "Datos iniciales del administrador no configurados.");
+            }
 
-            System.out.println("Alumno de prueba creado: "
-                    + guardado.getDni());
-        }*/
-    
+            System.out.println("=== ALUMNOS EN LA BASE DE DATOS ===");
 
-        System.out.println("=== ALUMNOS EN LA BASE DE DATOS ===");
-
-        alumnoService.listarTodos().forEach(a -> {
-            System.out.println(
-                    a.getId() + " - " +
-                    a.getNombre() + " " +
-                    a.getApellido() +
-                    " - DNI: " + a.getDni()
-            );
-        });
-    };
-}
+            alumnoService.listarTodos().forEach(a -> {
+                System.out.println(
+                        a.getId() + " - " +
+                        a.getNombre() + " " +
+                        a.getApellido() +
+                        " - DNI: " + a.getDni()
+                );
+            });
+        };
+    }
 }
