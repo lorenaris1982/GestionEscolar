@@ -44,6 +44,8 @@ public class AlumnoServiceIntegracionTest {
                 "laura@email.com",
                 "1122334455"
         );
+        
+        alumno.setContrasena("Clave123");
 
         Alumno guardado = alumnoService.guardar(alumno);
 

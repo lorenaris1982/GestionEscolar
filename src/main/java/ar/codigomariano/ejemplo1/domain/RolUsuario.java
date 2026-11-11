@@ -1,0 +1,14 @@
+
+package ar.codigomariano.ejemplo1.domain;
+
+public enum RolUsuario {
+
+    ADMINISTRADOR_GENERAL,
+    ADMINISTRADOR_ORGANIZACION,
+    ADMINISTRADOR_INSTITUCIONAL,
+    ADMINISTRADOR_SEDE,
+    DIRECTIVO,
+    PRECEPTOR,
+    PROFESOR,
+    ALUMNO
+}

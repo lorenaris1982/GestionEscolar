@@ -13,14 +13,21 @@ import ar.codigomariano.exception.AlumnoInvalidoException;
 import ar.codigomariano.repository.AlumnoRepository;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-
+import org.springframework.security.crypto.password.PasswordEncoder;
+import ar.codigomariano.service.IdentidadUsuarioService;
 
 @ExtendWith(MockitoExtension.class)
 public class AlumnoServiceTest {
 	
 	@Mock
 	AlumnoRepository alumnoRepository;
+	
+	@Mock
+	PasswordEncoder passwordEncoder;
 
+	@Mock
+	IdentidadUsuarioService identidadUsuarioService;
+	
 	@InjectMocks
 	AlumnoService alumnoService;
 	
@@ -111,6 +118,9 @@ public class AlumnoServiceTest {
 	                );
 	            }
 	            
+	        
+	    
+	            
 	            @Test
 	            void debeGuardarAlumnoValido() {
 
@@ -123,12 +133,27 @@ public class AlumnoServiceTest {
 	                        "A",
 	                        "Mañana"
 	                );
-	                
+
 	                alumno.completarDatos(
 	                        "15/05/2010",
 	                        "ana@email.com",
 	                        "1122334455"
 	                );
+
+	                alumno.setContrasena("Clave123");
+
+	                org.mockito.Mockito.when(
+	                        passwordEncoder.encode(org.mockito.ArgumentMatchers.anyString())
+	                ).thenReturn("password-encriptada");
+
+	                org.mockito.Mockito.when(
+	                        identidadUsuarioService.obtenerOCrearIdentidad(
+	                                "12345678",
+	                                "password-encriptada"
+	                        )
+	                ).thenReturn(new ar.codigomariano.ejemplo1.domain.IdentidadUsuario(
+	                        "12345678", "password-encriptada"
+	                ));
 
 	                org.mockito.Mockito.when(alumnoRepository.save(alumno))
 	                        .thenReturn(alumno);
