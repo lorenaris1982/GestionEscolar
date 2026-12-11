@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Panel del Profesor | Gestión Escolar</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <!-- BARRA LATERAL -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            <h2>Gestión Escolar</h2>
+            <p>Panel del Profesor</p>
+        </div>
+
+    <nav>
+    <a th:href="@{/profesor}">
+        Inicio
+    </a>
+
+    <a th:href="@{/informes-pedagogicos/profesor}">
+        Informes pedagógicos
+    </a>
+
+    <a th:href="@{/seguimientos/profesor}">
+        Registros de seguimiento
+    </a>
+</nav>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">
+                Cerrar sesión
+            </button>
+        </form>
+
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>
+                    Bienvenido/a,
+                    <span th:text="${perfil.identidadUsuario.nombre}"></span>
+                    <span th:text="${perfil.identidadUsuario.apellido}"></span>
+                </h1>
+
+                <p th:text="${institucion.nombre}"></p>
+            </div>
+
+            <span class="estado">Profesor</span>
+        </header>
+
+        <!-- PRESENTACIÓN -->
+        <section class="page-header">
+            <h2>Panel de trabajo</h2>
+
+            <p>
+                Desde este espacio podés acceder a las herramientas
+                pedagógicas correspondientes a tu perfil docente.
+            </p>
+        </section>
+
+        <!-- MÓDULOS -->
+        <section class="modulos-grid">
+
+            <a class="modulo-card"
+               th:href="@{/informes-pedagogicos/profesor}">
+
+                <h3>Informes pedagógicos</h3>
+
+                <p>
+                    Elaborá informes individuales de tus alumnos,
+                    consultá antecedentes y realizá el seguimiento
+                    de su trayectoria educativa.
+                </p>
+
+            </a>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

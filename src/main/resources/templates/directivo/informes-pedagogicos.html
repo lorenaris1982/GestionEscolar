@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Informes Pedagógicos | Gestión Escolar</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <!-- BARRA LATERAL -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            <h2>Gestión Escolar</h2>
+            <p>Panel Directivo</p>
+        </div>
+
+        <nav>
+            <a th:href="@{/directivo}">
+                Inicio
+            </a>
+
+            <a th:href="@{/informes-pedagogicos/directivo}">
+                Informes pedagógicos
+            </a>
+        </nav>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">Cerrar sesión</button>
+        </form>
+
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Informes pedagógicos</h1>
+
+                <p>
+                    <span th:text="${perfil.identidadUsuario.nombre}"></span>
+                    <span th:text="${perfil.identidadUsuario.apellido}"></span>
+                    |
+                    <span th:text="${perfil.institucion.nombre}"></span>
+                </p>
+            </div>
+
+            <span class="estado">Directivo</span>
+
+        </header>
+
+        <!-- MENSAJES -->
+
+        <div class="alert alert-success"
+             th:if="${mensajeExito != null}"
+             th:text="${mensajeExito}">
+        </div>
+
+        <div class="alert alert-danger"
+             th:if="${mensajeError != null}"
+             th:text="${mensajeError}">
+        </div>
+
+        <!-- PRESENTACIÓN -->
+
+        <section class="page-header">
+
+            <h2>Revisión y entrega de informes</h2>
+
+            <p>
+                Desde esta sección podés consultar los informes
+                elaborados por los profesores, revisar sus antecedentes,
+                aprobar aquellos que se encuentren en revisión y
+                registrar la entrega de los informes aprobados.
+            </p>
+
+        </section>
+
+        <!-- LISTADO -->
+
+        <section class="card">
+
+            <h2>Informes de la institución</h2>
+
+            <div th:if="${#lists.isEmpty(informes)}"
+                 class="alert">
+
+                Todavía no hay informes pedagógicos registrados.
+
+            </div>
+
+            <div class="table-responsive"
+                 th:unless="${#lists.isEmpty(informes)}">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Alumno</th>
+                            <th>Título</th>
+                            <th>Período del informe</th>
+                            <th>Fecha de elaboración</th>
+                            <th>Profesor</th>
+                            <th>Estado</th>
+                            <th>Trazabilidad de entrega</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="informe : ${informes}">
+
+                            <!-- ALUMNO -->
+
+                            <td>
+                                <span th:text="${informe.inscripcion.alumno.identidadUsuario.nombre}"></span>
+                                <span th:text="${informe.inscripcion.alumno.identidadUsuario.apellido}"></span>
+                            </td>
+
+                            <!-- TÍTULO -->
+
+                            <td th:text="${informe.titulo}"></td>
+
+                            <!-- PERÍODO -->
+
+                            <td>
+                                <span th:text="${#temporals.format(informe.fechaDesde, 'dd/MM/yyyy')}"></span>
+                                al
+                                <span th:text="${#temporals.format(informe.fechaHasta, 'dd/MM/yyyy')}"></span>
+                            </td>
+
+                            <!-- FECHA DE ELABORACIÓN -->
+
+                            <td th:text="${#temporals.format(informe.fechaElaboracion, 'dd/MM/yyyy')}"></td>
+
+                            <!-- PROFESOR -->
+
+                            <td>
+                                <span th:text="${informe.perfilUsuario.identidadUsuario.nombre}"></span>
+                                <span th:text="${informe.perfilUsuario.identidadUsuario.apellido}"></span>
+                            </td>
+
+                            <!-- ESTADO -->
+
+                            <td>
+                                <span class="estado"
+                                      th:text="${informe.estado}">
+                                </span>
+                            </td>
+
+                            <!-- TRAZABILIDAD DE ENTREGA -->
+
+                            <td>
+
+                                <div th:if="${informe.estado.name() == 'ENTREGADO'}">
+
+                                    <p>
+                                        <strong>Responsable:</strong>
+                                    </p>
+
+                                    <span th:text="${informe.perfilResponsableEntrega.identidadUsuario.nombre}"></span>
+
+                                    <span th:text="${informe.perfilResponsableEntrega.identidadUsuario.apellido}"></span>
+
+                                    <p>
+                                        <strong>Fecha de entrega:</strong>
+                                    </p>
+
+                                    <span th:text="${#temporals.format(informe.fechaEntrega, 'dd/MM/yyyy HH:mm')}"></span>
+
+                                </div>
+
+                                <span th:unless="${informe.estado.name() == 'ENTREGADO'}">
+                                    Sin entrega registrada
+                                </span>
+
+                            </td>
+
+                            <!-- ACCIONES -->
+
+                            <td>
+
+                                <div class="form-actions">
+                                
+                                <a class="btn btn-secondary"
+                                    th:href="@{/informes-pedagogicos/directivo/ver(informeId=${informe.id})}">
+                                     Ver informe completo
+                                     </a>
+
+                                    <!-- CONSULTAR ANTECEDENTES -->
+
+                                    <a class="btn btn-secondary"
+                                       th:href="@{/informes-pedagogicos/directivo/antecedentes(informeId=${informe.id})}">
+                                        Antecedentes
+                                    </a>
+
+                                    <!-- APROBAR -->
+
+                                    <form th:if="${informe.estado.name() == 'EN_REVISION'}"
+                                          th:action="@{/informes-pedagogicos/directivo/aprobar}"
+                                          method="post">
+
+                                        <input type="hidden"
+                                               name="informeId"
+                                               th:value="${informe.id}">
+
+                                        <button type="submit"
+                                                class="btn-success">
+                                            Aprobar
+                                        </button>
+
+                                    </form>
+
+                                    <!-- DEVOLVER CON OBSERVACIONES OBLIGATORIAS -->
+
+                                    <form th:if="${informe.estado.name() == 'EN_REVISION'}"
+                                          th:action="@{/informes-pedagogicos/directivo/devolver}"
+                                          method="post"
+                                          class="form-devolucion">
+
+                                        <input type="hidden"
+                                               name="informeId"
+                                               th:value="${informe.id}">
+
+                                        <textarea name="observaciones"
+                                                  maxlength="3000"
+                                                  required
+                                                  placeholder="Indicá qué debe corregir el profesor."></textarea>
+
+                                        <button type="submit"
+                                                class="btn-secondary">
+                                            Devolver para corrección
+                                        </button>
+
+                                    </form>
+
+                                    <!-- HISTORIAL -->
+
+                                    <a class="btn btn-secondary"
+                                       th:href="@{/informes-pedagogicos/directivo/historial(informeId=${informe.id})}">
+                                        Historial
+                                    </a>
+
+                                    <!-- ENTREGAR -->
+
+                                    <form th:if="${informe.estado.name() == 'APROBADO'}"
+                                          th:action="@{/informes-pedagogicos/directivo/entregar}"
+                                          method="post">
+
+                                        <input type="hidden"
+                                               name="informeId"
+                                               th:value="${informe.id}">
+
+                                        <button type="submit"
+                                                class="btn-success">
+                                            Entregar informe
+                                        </button>
+
+                                    </form>
+
+                                    <!-- INFORME YA ENTREGADO -->
+
+                                    <span th:if="${informe.estado.name() == 'ENTREGADO'}"
+                                          class="estado">
+                                        Entrega registrada
+                                    </span>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

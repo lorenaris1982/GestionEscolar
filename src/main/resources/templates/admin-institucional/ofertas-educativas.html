@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Ofertas educativas</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Ofertas educativas</h1>
+                <p>Administración de niveles educativos de la institución</p>
+            </div>
+
+            <a th:href="@{/admin-institucional}"
+               class="btn-volver">
+                Menú principal
+            </a>
+        </header>
+
+        <section class="contenido-principal">
+
+            <div class="modulo-card">
+
+                <h2 th:text="${nombreInstitucion}"></h2>
+
+                <p>
+                    Desde esta sección podés administrar los niveles
+                    educativos que ofrece la institución y sus sedes.
+                </p>
+
+                <div th:if="${mensajeExito}" class="mensaje-exito">
+                    <p th:text="${mensajeExito}"></p>
+                </div>
+
+                <div th:if="${mensajeError}" class="mensaje-error">
+                    <p th:text="${mensajeError}"></p>
+                </div>
+
+                <div class="acciones-superiores">
+
+                    <a th:href="@{/admin-institucional/ofertas-educativas/registrar}"
+                       class="btn-principal">
+                        Registrar oferta educativa
+                    </a>
+
+                </div>
+
+                <h2>Ofertas educativas registradas</h2>
+
+                <div class="tabla-contenedor">
+
+                    <table class="tabla-datos">
+
+                        <thead>
+                            <tr>
+                                <th>Nivel educativo</th>
+                                <th>Ámbito</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="oferta : ${ofertas}">
+
+                                <td th:text="${oferta.nivelEducativo}"></td>
+
+                                <td>
+                                    <span th:if="${oferta.sede == null}">
+                                        Toda la institución
+                                    </span>
+
+                                    <span th:unless="${oferta.sede == null}"
+                                          th:text="${oferta.sede.nombre}">
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span th:if="${oferta.activa}"
+                                          class="estado-activo">
+                                        Activa
+                                    </span>
+
+                                    <span th:unless="${oferta.activa}"
+                                          class="estado-inactivo">
+                                        Inactiva
+                                    </span>
+                                </td>
+
+                                <td class="acciones-tabla">
+
+                                    <form th:if="${oferta.activa}"
+                                          th:action="@{/admin-institucional/ofertas-educativas/{id}/desactivar(id=${oferta.id})}"
+                                          method="post">
+
+                                        <button type="submit"
+                                                class="btn-secundario">
+                                            Desactivar
+                                        </button>
+
+                                    </form>
+
+                                    <form th:unless="${oferta.activa}"
+                                          th:action="@{/admin-institucional/ofertas-educativas/{id}/reactivar(id=${oferta.id})}"
+                                          method="post">
+
+                                        <button type="submit"
+                                                class="btn-secundario">
+                                            Reactivar
+                                        </button>
+
+                                    </form>
+
+                                </td>
+
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(ofertas)}">
+                                <td colspan="4">
+                                    Todavía no hay ofertas educativas registradas.
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

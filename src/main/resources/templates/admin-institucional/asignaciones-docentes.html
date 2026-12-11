@@ -1,0 +1,336 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asignaciones docentes | Gestión Escolar</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px 20px;
+            background: #f3f5f9;
+            font-family: Arial, sans-serif;
+            color: #263445;
+        }
+
+        .contenedor {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .panel {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,.05);
+        }
+
+        h1, h2 {
+            color: #24476b;
+        }
+
+        .descripcion {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .institucion {
+            margin: 20px 0;
+            padding: 15px;
+            background: #eef2ff;
+            border-radius: 7px;
+        }
+
+        .mensaje {
+            padding: 13px;
+            margin: 15px 0;
+            border-radius: 6px;
+        }
+
+        .exito {
+            background: #e8f7ed;
+            color: #21834b;
+        }
+
+        .error {
+            background: #fdecec;
+            color: #bd3542;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            background: #24476b;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 13px;
+            margin: 2px;
+        }
+
+        .secundario {
+            background: #64748b;
+        }
+
+        .peligro {
+            background: #bd3542;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #edf1f7;
+            color: #34445b;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .vacio {
+            padding: 25px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .acciones {
+            margin: 20px 0;
+            text-align: right;
+        }
+
+        .estado {
+            font-weight: bold;
+        }
+
+        .planificada {
+            color: #b7791f;
+        }
+
+        .activa {
+            color: #21834b;
+        }
+
+        .finalizada {
+            color: #64748b;
+        }
+
+        .cancelada {
+            color: #bd3542;
+        }
+
+        .form-accion {
+            display: inline-block;
+            margin: 3px;
+        }
+
+        .form-accion input[type="date"] {
+            padding: 7px;
+            border: 1px solid #ccd4df;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 20px;
+            background: #24476b;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        @media(max-width:700px) {
+            .panel {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="contenedor">
+
+    <section class="panel">
+
+        <h1>Asignaciones docentes</h1>
+
+        <p class="descripcion">
+            Administrá las asignaciones de profesores a materias,
+            grupos académicos y períodos lectivos de tu institución.
+        </p>
+
+        <div class="institucion">
+            <strong>Institución:</strong>
+            <span th:text="${nombreInstitucion}"></span>
+        </div>
+
+        <div th:if="${mensajeExito}"
+             class="mensaje exito"
+             th:text="${mensajeExito}">
+        </div>
+
+        <div th:if="${mensajeError}"
+             class="mensaje error"
+             th:text="${mensajeError}">
+        </div>
+
+        <div class="acciones">
+
+            <a class="boton"
+               th:href="@{/admin-institucional/asignaciones-docentes/nueva}">
+                + Nueva asignación
+            </a>
+
+        </div>
+
+        <h2>Asignaciones registradas</h2>
+
+        <div class="tabla-contenedor">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Profesor</th>
+                        <th>Materia</th>
+                        <th>Grupo</th>
+                        <th>Período</th>
+                        <th>Inicio</th>
+                        <th>Finalización</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="asignacion : ${asignaciones}">
+
+                        <td th:text="${asignacion.id}"></td>
+
+                        <td th:text="${asignacion.profesor.perfilUsuario.identidadUsuario.apellido
+                            + ', ' +
+                            asignacion.profesor.perfilUsuario.identidadUsuario.nombre}">
+                        </td>
+
+                        <td th:text="${asignacion.materiaPlanEstudio.materia.nombre}"></td>
+
+                        <td th:text="${asignacion.grupoAcademico.nombre}"></td>
+
+                        <td th:text="${asignacion.periodoLectivo.nombre}"></td>
+
+                        <td th:text="${asignacion.fechaInicio}"></td>
+
+                        <td th:text="${asignacion.fechaFin != null
+                            ? asignacion.fechaFin : '-'}">
+                        </td>
+
+                        <td>
+                            <span class="estado"
+                                  th:classappend="${asignacion.estado.name().toLowerCase()}"
+                                  th:text="${asignacion.estado}">
+                            </span>
+                        </td>
+
+                        <td>
+
+                            <form th:if="${asignacion.estado.name() == 'PLANIFICADA'}"
+                                  class="form-accion"
+                                  method="post"
+                                  th:action="@{/admin-institucional/asignaciones-docentes/{id}/estado(id=${asignacion.id})}">
+
+                                <input type="hidden"
+                                       name="nuevoEstado"
+                                       value="ACTIVA">
+
+                                <button class="boton" type="submit">
+                                    Activar
+                                </button>
+
+                            </form>
+
+                            <form th:if="${asignacion.estado.name() == 'PLANIFICADA'
+                                or asignacion.estado.name() == 'ACTIVA'}"
+                                  class="form-accion"
+                                  method="post"
+                                  th:action="@{/admin-institucional/asignaciones-docentes/{id}/estado(id=${asignacion.id})}">
+
+                                <input type="hidden"
+                                       name="nuevoEstado"
+                                       value="CANCELADA">
+
+                                <button class="boton peligro"
+                                        type="submit"
+                                        onclick="return confirm('¿Cancelar esta asignación?')">
+                                    Cancelar
+                                </button>
+
+                            </form>
+
+                            <form th:if="${asignacion.estado.name() == 'ACTIVA'}"
+                                  class="form-accion"
+                                  method="post"
+                                  th:action="@{/admin-institucional/asignaciones-docentes/{id}/estado(id=${asignacion.id})}">
+
+                                <input type="hidden"
+                                       name="nuevoEstado"
+                                       value="FINALIZADA">
+
+                                <label>
+                                    <span>Fecha fin:</span>
+                                    <input type="date"
+                                           name="fechaFin"
+                                           required>
+                                </label>
+
+                                <button class="boton secundario" type="submit">
+                                    Finalizar
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(asignaciones)}">
+                        <td colspan="9" class="vacio">
+                            Todavía no hay asignaciones docentes registradas.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <a class="volver"
+           th:href="@{/admin-institucional}">
+            Volver al panel
+        </a>
+
+    </section>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar usuario - Administrador de Sede</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f3f5f8;
+            color: #263445;
+        }
+
+        .contenedor {
+            max-width: 750px;
+            margin: auto;
+        }
+
+        .panel {
+            background: white;
+            padding: 28px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        .contexto {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .grupo {
+            margin-bottom: 17px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .academicos {
+            border: 1px solid #dbe3ed;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 22px 0;
+        }
+
+        .academicos h3 {
+            margin-top: 0;
+        }
+
+        .botones {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .boton {
+            padding: 11px 17px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .principal {
+            background: #2563eb;
+            color: white;
+        }
+
+        .secundario {
+            background: #e8edf5;
+            color: #263445;
+        }
+
+        .mensaje {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .nota {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="contenedor">
+
+    <section class="panel">
+
+        <h1>Registrar usuario</h1>
+
+        <p class="contexto">
+            Institución:
+            <strong th:text="${nombreInstitucion}"></strong>
+            <br>
+            Sede:
+            <strong th:text="${nombreSede}"></strong>
+        </p>
+
+        <div th:if="${mensajeError}"
+             class="mensaje"
+             th:text="${mensajeError}">
+        </div>
+
+        <form method="post"
+              th:action="@{/admin-sede/usuarios/registrar}">
+
+            <div class="grupo">
+                <label for="nombre">Nombre</label>
+                <input type="text"
+                       id="nombre"
+                       name="nombre"
+                       required>
+            </div>
+
+            <div class="grupo">
+                <label for="apellido">Apellido</label>
+                <input type="text"
+                       id="apellido"
+                       name="apellido"
+                       required>
+            </div>
+
+            <div class="grupo">
+                <label for="dni">DNI</label>
+                <input type="text"
+                       id="dni"
+                       name="dni"
+                       maxlength="8"
+                       pattern="[0-9]{7,8}"
+                       required>
+                <p class="nota">
+                    Si la persona ya tiene una identidad registrada,
+                    se reutilizará su cuenta.
+                </p>
+            </div>
+
+            <div class="grupo">
+                <label for="contrasena">Contraseña</label>
+                <input type="password"
+                       id="contrasena"
+                       name="contrasena"
+                       minlength="8"
+                       required>
+                <p class="nota">
+                    Si el DNI ya existe, se conservará la contraseña
+                    que tiene registrada.
+                </p>
+            </div>
+
+            <div class="grupo">
+                <label for="rol">Rol que se asignará</label>
+                <select id="rol" name="rol" required>
+                    <option value="">Seleccionar rol</option>
+                    <option value="DIRECTIVO">Directivo</option>
+                    <option value="PRECEPTOR">Preceptor</option>
+                    <option value="PROFESOR">Profesor</option>
+                    <option value="ALUMNO">Alumno</option>
+                </select>
+            </div>
+
+            <fieldset id="datosAcademicos"
+                      class="academicos"
+                      hidden>
+
+                <h3>Datos académicos del alumno</h3>
+
+                <div class="grupo">
+                    <label for="numeroLegajo">Número de legajo</label>
+                    <input type="text"
+                           id="numeroLegajo"
+                           name="numeroLegajo">
+                </div>
+
+                <div class="grupo">
+                    <label for="curso">Curso</label>
+                    <input type="text"
+                           id="curso"
+                           name="curso">
+                </div>
+
+                <div class="grupo">
+                    <label for="division">División</label>
+                    <input type="text"
+                           id="division"
+                           name="division">
+                </div>
+
+                <div class="grupo">
+                    <label for="turno">Turno</label>
+                    <select id="turno" name="turno">
+                        <option value="">Seleccionar turno</option>
+                        <option value="MAÑANA">Mañana</option>
+                        <option value="TARDE">Tarde</option>
+                        <option value="VESPERTINO">Vespertino</option>
+                        <option value="NOCHE">Noche</option>
+                    </select>
+                </div>
+
+            </fieldset>
+
+            <div class="botones">
+                <button type="submit" class="boton principal">
+                    Registrar usuario
+                </button>
+
+                <a th:href="@{/admin-sede/usuarios}"
+                   class="boton secundario">
+                    Volver
+                </a>
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+<script>
+    const rol = document.getElementById("rol");
+    const datosAcademicos =
+        document.getElementById("datosAcademicos");
+
+    const camposAcademicos = [
+        document.getElementById("numeroLegajo"),
+        document.getElementById("curso"),
+        document.getElementById("division"),
+        document.getElementById("turno")
+    ];
+
+    function actualizarCamposAcademicos() {
+        const esAlumno = rol.value === "ALUMNO";
+
+        datosAcademicos.hidden = !esAlumno;
+
+        camposAcademicos.forEach(campo => {
+            campo.required = esAlumno;
+        });
+    }
+
+    rol.addEventListener("change", actualizarCamposAcademicos);
+
+    actualizarCamposAcademicos();
+</script>
+
+</body>
+</html>

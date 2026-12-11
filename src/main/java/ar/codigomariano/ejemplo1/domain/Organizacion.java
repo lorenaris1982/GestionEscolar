@@ -16,17 +16,14 @@ public class Organizacion {
     @Column(nullable = false, length = 150)
     private String nombre;
 
-    @Column(nullable = false, length = 100)
-    private String tipo;
-
     @Column(length = 150)
     private String email;
 
     @Column(length = 30)
     private String telefono;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "pais_id", nullable = false)
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "pais_id", nullable = false, unique = true)
     private Pais pais;
 
     @Column(nullable = false)
@@ -38,9 +35,8 @@ public class Organizacion {
     protected Organizacion() {
     }
 
-    public Organizacion(String nombre, String tipo, Pais pais) {
+    public Organizacion(String nombre, Pais pais) {
         this.nombre = nombre;
-        this.tipo = tipo;
         this.pais = pais;
     }
 
@@ -54,14 +50,6 @@ public class Organizacion {
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
-    }
-
-    public String getTipo() {
-        return tipo;
-    }
-
-    public void setTipo(String tipo) {
-        this.tipo = tipo;
     }
 
     public String getEmail() {
@@ -100,4 +88,5 @@ public class Organizacion {
         return fechaCreacion;
     }
 }
+
 

@@ -1,0 +1,287 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integrar alumno a grupo académico</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+    <style>
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+            background: #f4f6f9;
+        }
+
+        .sidebar {
+            width: 250px;
+            flex-shrink: 0;
+            background: #172b4d;
+            color: white;
+            padding: 24px 16px;
+        }
+
+        .sidebar h2 {
+            font-size: 19px;
+            margin: 0 0 28px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #e7edf6;
+            text-decoration: none;
+            padding: 11px 13px;
+            border-radius: 7px;
+            margin-bottom: 5px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #29466f;
+        }
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .page-title {
+            margin: 0;
+            color: #172b4d;
+            font-size: 25px;
+        }
+
+        .card {
+            max-width: 850px;
+            background: white;
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.06);
+            margin-bottom: 22px;
+        }
+
+        .student-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin-bottom: 8px;
+        }
+
+        .summary-item small {
+            display: block;
+            color: #64748b;
+            margin-bottom: 5px;
+        }
+
+        .summary-item strong {
+            color: #172b4d;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+            background: white;
+        }
+
+        .form-help {
+            display: block;
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .btn {
+            display: inline-block;
+            border: 0;
+            border-radius: 7px;
+            padding: 11px 18px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #2457a6;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .alert {
+            padding: 13px 16px;
+            border-radius: 7px;
+            margin-bottom: 20px;
+            background: #fff1f2;
+            color: #9f1239;
+        }
+
+        @media (max-width: 800px) {
+            .admin-layout {
+                display: block;
+            }
+
+            .sidebar {
+                width: auto;
+            }
+
+            .main-content {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="admin-layout">
+
+    <aside class="sidebar">
+        <h2>Gestión Escolar</h2>
+
+        <a th:href="@{/admin-institucional}">Inicio</a>
+        <a th:href="@{/admin-institucional/inscripciones}">Inscripciones</a>
+        <a th:href="@{/admin-institucional/grupos-academicos}">Grupos académicos</a>
+        <a th:href="@{/admin-institucional/integraciones-grupos}" class="active">
+            Integración a grupos
+        </a>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h1 class="page-title">Integrar alumno a grupo académico</h1>
+                <p>Asignación del alumno a un grupo de la oferta educativa.</p>
+            </div>
+        </div>
+
+        <div class="alert" th:if="${mensajeError}" th:text="${mensajeError}"></div>
+
+        <section class="card">
+            <h2>Datos de la inscripción</h2>
+
+            <div class="student-summary">
+                <div class="summary-item">
+                    <small>Alumno</small>
+                    <strong>
+                        <span th:text="${inscripcion.alumno.perfilUsuario.identidadUsuario.nombre}"></span>
+                        <span th:text="${inscripcion.alumno.perfilUsuario.identidadUsuario.apellido}"></span>
+                    </strong>
+                </div>
+
+                <div class="summary-item">
+                    <small>Legajo</small>
+                    <strong th:text="${inscripcion.alumno.numeroLegajo}"></strong>
+                </div>
+
+                <div class="summary-item">
+                    <small>Oferta educativa</small>
+                    <strong th:text="${inscripcion.ofertaEducativa.nivelEducativo}"></strong>
+                </div>
+
+                <div class="summary-item">
+                    <small>Período lectivo</small>
+                    <strong th:text="${inscripcion.periodoLectivo.nombre}"></strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Datos de la integración</h2>
+
+            <form th:action="@{/admin-institucional/integraciones-grupos/registrar}"
+                  method="post">
+
+                <input type="hidden"
+                       name="inscripcionId"
+                       th:value="${inscripcion.id}">
+
+                <div class="form-group">
+                    <label for="grupoAcademicoId">Grupo académico</label>
+
+                    <select id="grupoAcademicoId"
+                            name="grupoAcademicoId"
+                            required>
+
+                        <option value="">Seleccioná un grupo académico</option>
+
+                        <option th:each="grupo : ${grupos}"
+                                th:value="${grupo.id}"
+                                th:text="${grupo.nombre + ' (' + grupo.codigo + ')'}">
+                        </option>
+                    </select>
+
+                    <small class="form-help">
+                        Se muestran los grupos activos correspondientes a la oferta educativa
+                        de esta inscripción.
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="fechaIngreso">Fecha de ingreso al grupo</label>
+
+                    <input type="date"
+                           id="fechaIngreso"
+                           name="fechaIngreso"
+                           th:value="${fechaActual}"
+                           required>
+
+                    <small class="form-help">
+                        La fecha no puede ser anterior a la fecha de ingreso de la inscripción.
+                    </small>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn btn-primary">
+                        Registrar integración
+                    </button>
+
+                    <a th:href="@{/admin-institucional/integraciones-grupos/inscripcion/{id}(id=${inscripcion.id})}"
+                       class="btn btn-secondary">
+                        Cancelar
+                    </a>
+                </div>
+
+            </form>
+        </section>
+
+    </main>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Instituciones | Gestión Escolar</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px 20px;
+            background: #f3f5f9;
+            font-family: Arial, sans-serif;
+            color: #263445;
+        }
+
+        .contenedor {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .panel {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+        }
+
+        h1 {
+            color: #24476b;
+            margin-top: 0;
+        }
+
+        .descripcion {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .organizacion {
+            margin: 20px 0;
+            padding: 15px;
+            background: #eef2ff;
+            border-radius: 7px;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+            margin-top: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #edf1f7;
+            color: #34445b;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .activa {
+            color: #21834b;
+            font-weight: bold;
+        }
+
+        .suspendida {
+            color: #bd3542;
+            font-weight: bold;
+        }
+
+        .vacio {
+            padding: 25px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 20px;
+            background: #24476b;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="contenedor">
+
+    <section class="panel">
+
+        <h1>Instituciones de la organización</h1>
+
+        <p class="descripcion">
+            Consultá las instituciones públicas y privadas
+            pertenecientes a tu organización.
+        </p>
+
+        <div class="organizacion">
+            <strong>Organización:</strong>
+            <span th:text="${organizacion.nombre}"></span>
+        </div>
+
+        <div class="tabla-contenedor">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Código institucional</th>
+                        <th>Tipo de gestión</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="institucion : ${instituciones}">
+
+                        <td th:text="${institucion.id}"></td>
+
+                        <td th:text="${institucion.nombre}"></td>
+
+                        <td th:text="${institucion.codigoInstitucional}"></td>
+
+                        <td th:text="${institucion.tipoGestion}"></td>
+
+                        <td>
+                            <span th:if="${institucion.activa}"
+                                  class="activa">
+                                Activa
+                            </span>
+
+                            <span th:unless="${institucion.activa}"
+                                  class="suspendida">
+                                Suspendida
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(instituciones)}">
+                        <td colspan="5" class="vacio">
+                            Todavía no hay instituciones registradas.
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <a class="volver" th:href="@{/admin-organizacion}">
+            Volver al panel
+        </a>
+
+    </section>
+
+</main>
+
+</body>
+</html>

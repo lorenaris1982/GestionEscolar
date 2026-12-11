@@ -1,226 +1,329 @@
+
 package ar.codigomariano.service;
-
-import org.springframework.stereotype.Service;
-
-
-import ar.codigomariano.ejemplo1.domain.Alumno;
-import ar.codigomariano.repository.AlumnoRepository;
-
-import java.util.List;
-
-import ar.codigomariano.exception.AlumnoInvalidoException;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+import java.util.List;
 
-import ar.codigomariano.exception.AlumnoNoEncontradoException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import ar.codigomariano.ejemplo1.domain.Alumno;
 import ar.codigomariano.ejemplo1.domain.IdentidadUsuario;
-
-import org.springframework.security.crypto.password.PasswordEncoder;
+import ar.codigomariano.ejemplo1.domain.PerfilUsuario;
+import ar.codigomariano.ejemplo1.domain.RolUsuario;
+import ar.codigomariano.exception.AlumnoInvalidoException;
+import ar.codigomariano.exception.AlumnoNoEncontradoException;
+import ar.codigomariano.repository.AlumnoRepository;
 
 @Service
 public class AlumnoService {
 
     private final AlumnoRepository alumnoRepository;
-    private final IdentidadUsuarioService identidadUsuarioService;
-    private final PasswordEncoder passwordEncoder;
-    
-    public AlumnoService(
-            AlumnoRepository alumnoRepository,
-            IdentidadUsuarioService identidadUsuarioService, PasswordEncoder passwordEncoder) {
 
+    public AlumnoService(AlumnoRepository alumnoRepository) {
         this.alumnoRepository = alumnoRepository;
-        this.identidadUsuarioService = identidadUsuarioService;
-        this.passwordEncoder = passwordEncoder;
     }
 
+    @Transactional
     public Alumno guardar(Alumno alumno) {
-    	
-    	if (alumno == null) {
-    	    throw new AlumnoInvalidoException("El alumno no puede ser null");
-    	}
-    	
-    	if (alumno.getDni() == null || alumno.getDni().isBlank()) {
-        throw new AlumnoInvalidoException("El DNI del alumno es obligatorio");
-        
+
+        validarAlumno(alumno);
+
+        return alumnoRepository.save(alumno);
     }
-    	
-    	if (!alumno.getDni().matches("\\d{8}")) {
-        throw new AlumnoInvalidoException("El DNI debe tener exactamente 8 números, sin puntos");
+
+    private void validarAlumno(Alumno alumno) {
+
+        if (alumno == null) {
+            throw new AlumnoInvalidoException(
+                    "El alumno no puede ser null."
+            );
+        }
+
+        PerfilUsuario perfil = alumno.getPerfilUsuario();
+
+        if (perfil == null) {
+            throw new AlumnoInvalidoException(
+                    "El alumno debe tener un perfil asignado."
+            );
+        }
+
+        if (perfil.getRol() != RolUsuario.ALUMNO) {
+            throw new AlumnoInvalidoException(
+                    "El perfil debe tener el rol ALUMNO."
+            );
+        }
+
+        if (perfil.getInstitucion() == null) {
+            throw new AlumnoInvalidoException(
+                    "El perfil debe pertenecer a una institución."
+            );
+        }
+
+        IdentidadUsuario identidad = perfil.getIdentidadUsuario();
+
+        if (identidad == null) {
+            throw new AlumnoInvalidoException(
+                    "El perfil debe estar vinculado a una identidad."
+            );
+        }
+
+        validarIdentidad(identidad);
+        validarDatosAcademicos(alumno);
     }
-    	
-    	
-    	if (alumno.getNombre() == null || alumno.getNombre().isBlank()) {
-    	    throw new AlumnoInvalidoException("El nombre del alumno es obligatorio");
-    	}
-    	
-    	if (alumno.getApellido() == null || alumno.getApellido().isBlank()) {
-    	    throw new AlumnoInvalidoException("El apellido del alumno es obligatorio");
-    	}
-    	
-    	if (alumno.getNumeroLegajo() == null || alumno.getNumeroLegajo().isBlank()) {
-    	    throw new AlumnoInvalidoException("El número de legajo es obligatorio");
-    	}
-    	
-    	if (!alumno.getDni().equals(alumno.getNumeroLegajo())) {
-    	    throw new AlumnoInvalidoException(
-    	        "El DNI y el número de legajo deben coincidir");
-    	}
-    	
-    	if (alumno.getCurso() == null || alumno.getCurso().isBlank()) {
-    	    throw new AlumnoInvalidoException("El curso es obligatorio");
-    	}
-    	
-    	
-    	try {
-    	    int curso = Integer.parseInt(alumno.getCurso());
 
-    	    if (curso < 1 || curso > 7) {
-    	        throw new AlumnoInvalidoException("El curso debe estar entre 1 y 7");
-    	    }
+    private void validarIdentidad(IdentidadUsuario identidad) {
 
-    	} catch (NumberFormatException e) {
-    	    throw new AlumnoInvalidoException("El curso debe ser un número entre 1 y 7");
-    	}
-    	
-    	if (alumno.getDivision() == null || alumno.getDivision().isBlank()) {
-    	    throw new AlumnoInvalidoException("La división es obligatoria");
-    	}
-    	
-    	if (!alumno.getDivision().matches("[A-Z]")) {
-    	    throw new AlumnoInvalidoException(
-    	        "La división debe ser una sola letra mayúscula"
-    	    );
-    	}
-    	
-    	if (alumno.getTurno() == null || alumno.getTurno().isBlank()) {
-    	    throw new AlumnoInvalidoException("El turno es obligatorio");
-    	}
-    	
-    	if (!alumno.getTurno().equals("Mañana")
-    	        && !alumno.getTurno().equals("Tarde")
-    	        && !alumno.getTurno().equals("Noche")) {
+        if (identidad.getDni() == null
+                || !identidad.getDni().matches("\\d{8}")) {
 
-    	    throw new AlumnoInvalidoException(
-    	        "El turno debe ser Mañana, Tarde o Noche"
-    	    );
-    	}
-    	
-    	if (alumno.getMail() == null || alumno.getMail().isBlank()) {
-    	    throw new AlumnoInvalidoException("El mail es obligatorio");
-    	}
-    	
-    	if (!alumno.getMail().matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
-    	    throw new AlumnoInvalidoException(
-    	        "El mail no tiene un formato válido");
-    	}
-    	
-    	if (!alumno.getMail().equals(alumno.getMail().toLowerCase())) {
-    	    throw new AlumnoInvalidoException(
-    	        "El mail debe estar escrito completamente en minúsculas"
-    	    );
-    	}
-     	    	
-    	if (alumno.getFechaNacimiento() == null || alumno.getFechaNacimiento().isBlank()) {
-    	    throw new AlumnoInvalidoException("La fecha de nacimiento es obligatoria");
-    	}
-    	
-    	if (!alumno.getFechaNacimiento().matches("\\d{2}/\\d{2}/\\d{4}")) {
-    	    throw new AlumnoInvalidoException(
-    	        "La fecha de nacimiento debe tener el formato DD/MM/AAAA"
-    	    );
-    	}
-    	
-    	try {
-    	    DateTimeFormatter formato = DateTimeFormatter
-    	            .ofPattern("dd/MM/uuuu")
-    	            .withResolverStyle(java.time.format.ResolverStyle.STRICT);
+            throw new AlumnoInvalidoException(
+                    "El DNI debe tener exactamente 8 números, sin puntos."
+            );
+        }
 
-    	    LocalDate fechaNacimiento = LocalDate.parse(
-    	            alumno.getFechaNacimiento(), formato);
+        if (identidad.getNombre() == null
+                || identidad.getNombre().isBlank()) {
 
-    	    if (fechaNacimiento.isAfter(LocalDate.now())) {
-    	        throw new AlumnoInvalidoException(
-    	            "La fecha de nacimiento no puede ser futura"
-    	        );
-    	    }
+            throw new AlumnoInvalidoException(
+                    "El nombre es obligatorio."
+            );
+        }
 
-    	} catch (DateTimeParseException e) {
-    	    throw new AlumnoInvalidoException(
-    	        "La fecha de nacimiento no es válida"
-    	    );
-    	}
-    	
-    	
-    	if (alumno.getTelefono() == null || alumno.getTelefono().isBlank()) {
-    	    throw new AlumnoInvalidoException("El teléfono es obligatorio");
-    	}
-    	
-    	if (!alumno.getTelefono().matches("\\d{8,15}")) {
-    	    throw new AlumnoInvalidoException(
-    	        "El teléfono debe contener entre 8 y 15 números");
-    	}
-    	
-    	String contrasenaCodificada =
-    	        passwordEncoder.encode(alumno.getContrasena());
+        if (identidad.getApellido() == null
+                || identidad.getApellido().isBlank()) {
 
-    	IdentidadUsuario identidad =
-    	        identidadUsuarioService.obtenerOCrearIdentidad(
-    	                alumno.getDni(),
-    	                contrasenaCodificada
-    	        );
+            throw new AlumnoInvalidoException(
+                    "El apellido es obligatorio."
+            );
+        }
 
-    	alumno.setIdentidad(identidad);
-    	alumno.setContrasena(contrasenaCodificada);
+        if (identidad.getMail() == null
+                || !identidad.getMail().matches(
+                        "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
 
-    	return alumnoRepository.save(alumno);
-    	
-    	
+            throw new AlumnoInvalidoException(
+                    "El mail no tiene un formato válido."
+            );
+        }
+
+        if (!identidad.getMail().equals(
+                identidad.getMail().toLowerCase())) {
+
+            throw new AlumnoInvalidoException(
+                    "El mail debe estar escrito completamente en minúsculas."
+            );
+        }
+
+        validarFechaNacimiento(identidad.getFechaNacimiento());
+
+        if (identidad.getTelefono() == null
+                || !identidad.getTelefono().matches("\\d{8,15}")) {
+
+            throw new AlumnoInvalidoException(
+                    "El teléfono debe contener entre 8 y 15 números."
+            );
+        }
     }
-    
+
+    private void validarFechaNacimiento(String fecha) {
+
+        if (fecha == null || !fecha.matches("\\d{2}/\\d{2}/\\d{4}")) {
+            throw new AlumnoInvalidoException(
+                    "La fecha de nacimiento debe tener el formato DD/MM/AAAA."
+            );
+        }
+
+        try {
+            DateTimeFormatter formato = DateTimeFormatter
+                    .ofPattern("dd/MM/uuuu")
+                    .withResolverStyle(ResolverStyle.STRICT);
+
+            LocalDate nacimiento = LocalDate.parse(fecha, formato);
+
+            if (nacimiento.isAfter(LocalDate.now())) {
+                throw new AlumnoInvalidoException(
+                        "La fecha de nacimiento no puede ser futura."
+                );
+            }
+
+        } catch (DateTimeParseException e) {
+            throw new AlumnoInvalidoException(
+                    "La fecha de nacimiento no es válida."
+            );
+        }
+    }
+
+    private void validarDatosAcademicos(Alumno alumno) {
+
+        if (alumno.getNumeroLegajo() == null
+                || alumno.getNumeroLegajo().isBlank()) {
+
+            throw new AlumnoInvalidoException(
+                    "El número de legajo es obligatorio."
+            );
+        }
+
+        if (alumno.getCurso() == null || alumno.getCurso().isBlank()) {
+            throw new AlumnoInvalidoException(
+                    "El curso es obligatorio."
+            );
+        }
+
+        if (alumno.getDivision() == null
+                || alumno.getDivision().isBlank()) {
+
+            throw new AlumnoInvalidoException(
+                    "La división es obligatoria."
+            );
+        }
+
+        if (alumno.getTurno() == null || alumno.getTurno().isBlank()) {
+            throw new AlumnoInvalidoException(
+                    "El turno es obligatorio."
+            );
+        }
+    }
+
+    @Transactional(readOnly = true)
     public List<Alumno> listarTodos() {
         return alumnoRepository.findAll();
-        
+    }
+
+    @Transactional(readOnly = true)
+    public List<Alumno> listarPorInstitucion(Long institucionId) {
+        return alumnoRepository
+                .findByPerfilUsuarioInstitucionId(institucionId);
     }
     
+ // =====================================================
+ // BUSCAR ALUMNO POR DNI DENTRO DE UNA INSTITUCIÓN
+ // =====================================================
+
+ @Transactional(readOnly = true)
+ public Alumno buscarPorDniEInstitucion(
+         String dni,
+         Long institucionId) {
+
+     if (institucionId == null) {
+         throw new IllegalArgumentException(
+                 "La institución es obligatoria.");
+     }
+
+     if (dni == null || !dni.matches("\\d{8}")) {
+         throw new IllegalArgumentException(
+                 "El DNI debe tener exactamente 8 números, sin puntos.");
+     }
+
+     return alumnoRepository
+             .findByPerfilUsuarioInstitucionIdAndPerfilUsuarioIdentidadUsuarioDni(
+                     institucionId,
+                     dni)
+             .orElseThrow(() -> new AlumnoNoEncontradoException(
+                     "No se encontró un alumno con ese DNI en esta institución."));
+ }
+     
+    @Transactional(readOnly = true)
+    public List<Alumno> listarPorSede(Long sedeId) {
+
+        if (sedeId == null) {
+            throw new IllegalArgumentException(
+                    "La sede es obligatoria."
+            );
+        }
+
+        return alumnoRepository.findByPerfilUsuarioSedeId(sedeId);
+    }
+
+    @Transactional(readOnly = true)
     public Alumno buscarPorId(Long id) {
-    	    return alumnoRepository.findById(id)
-    	    		.orElseThrow(()-> new AlumnoNoEncontradoException("Alumno no encontrado"));
-    	    
+
+        return alumnoRepository.findById(id)
+                .orElseThrow(() ->
+                        new AlumnoNoEncontradoException(
+                                "Alumno no encontrado."
+                        ));
     }
-    
-    public Alumno buscarPorDniYContrasena(String dni, String contrasena) {
+
+    @Transactional(readOnly = true)
+    public Alumno buscarPorPerfilId(Long perfilUsuarioId) {
 
         return alumnoRepository
-                .findByDniAndContrasena(dni, contrasena)
-                .orElse(null);
+                .findByPerfilUsuarioId(perfilUsuarioId)
+                .orElseThrow(() ->
+                        new AlumnoNoEncontradoException(
+                                "No se encontró un alumno asociado al perfil seleccionado."
+                        ));
     }
-    
-    public Alumno buscarPorDni(String dni) {
-        return alumnoRepository.findByDni(dni)
-                .orElse(null);
-    }
-    
-    
-    public Alumno actualizarDatosContacto(Long id, String mail, String telefono) {
 
-        Alumno alumno = alumnoRepository.findById(id)
-                .orElseThrow(() -> new AlumnoInvalidoException("Alumno no encontrado"));
+    @Transactional
+    public Alumno actualizarDatosContacto(
+            Long id,
+            String mail,
+            String telefono) {
 
-        alumno.completarDatos(
-                alumno.getFechaNacimiento(),
+        Alumno alumno = buscarPorId(id);
+
+        IdentidadUsuario identidad = alumno.getIdentidadUsuario();
+
+        if (mail == null
+                || !mail.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+
+            throw new AlumnoInvalidoException(
+                    "El mail no tiene un formato válido."
+            );
+        }
+
+        if (!mail.equals(mail.toLowerCase())) {
+            throw new AlumnoInvalidoException(
+                    "El mail debe estar escrito completamente en minúsculas."
+            );
+        }
+
+        if (telefono == null || !telefono.matches("\\d{8,15}")) {
+            throw new AlumnoInvalidoException(
+                    "El teléfono debe contener entre 8 y 15 números."
+            );
+        }
+
+        identidad.completarDatos(
+                identidad.getFechaNacimiento(),
                 mail,
                 telefono
         );
 
-        return alumnoRepository.save(alumno);
+        return alumno;
     }
     
-    public void actualizarContrasena(Long id, String contrasenaCodificada) {
-        Alumno alumno = buscarPorId(id);
-        alumno.setContrasena(contrasenaCodificada);
-        alumnoRepository.save(alumno);
+    @Transactional(readOnly = true)
+    public Alumno buscarPorIdEInstitucion(
+            Long alumnoId,
+            Long institucionId) {
+
+        if (alumnoId == null || institucionId == null) {
+            throw new IllegalArgumentException(
+                    "El alumno y la institución son obligatorios.");
+        }
+
+        Alumno alumno = alumnoRepository
+                .findByIdAndPerfilUsuarioInstitucionId(
+                        alumnoId,
+                        institucionId)
+                .orElseThrow(() -> new AlumnoNoEncontradoException(
+                        "El alumno no existe o no pertenece a esta institución."));
+
+        if (alumno.getPerfilUsuario() == null
+                || !alumno.getPerfilUsuario().isActivo()
+                || alumno.getPerfilUsuario().getRol() != RolUsuario.ALUMNO) {
+
+            throw new AlumnoNoEncontradoException(
+                    "El perfil del alumno no está activo o no es válido.");
+        }
+
+        return alumno;
     }
-    
 }
+

@@ -1,0 +1,402 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrar escalas | Gestión Escolar</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px 20px;
+            background: #f3f5f9;
+            font-family: Arial, sans-serif;
+            color: #263445;
+        }
+
+        .contenedor {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .panel {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+        }
+
+        h1, h2 {
+            color: #24476b;
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        h2 {
+            margin-top: 30px;
+            font-size: 21px;
+        }
+
+        .descripcion {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .institucion {
+            margin: 20px 0;
+            padding: 15px;
+            background: #eef2ff;
+            border-radius: 7px;
+        }
+
+        .mensaje {
+            margin: 15px 0;
+            padding: 13px;
+            border-radius: 6px;
+        }
+
+        .exito {
+            background: #e8f7ed;
+            color: #21834b;
+        }
+
+        .error {
+            background: #fdecec;
+            color: #bd3542;
+        }
+
+        .formulario {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 6px;
+            background: #24476b;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            margin: 3px;
+        }
+
+        .boton:hover {
+            background: #183653;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #edf1f7;
+            color: #34445b;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: top;
+        }
+
+        .activa {
+            color: #21834b;
+            font-weight: bold;
+        }
+
+        .inactiva {
+            color: #bd3542;
+            font-weight: bold;
+        }
+
+        .vacio {
+            padding: 25px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 20px;
+            background: #24476b;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .edicion {
+            margin-top: 10px;
+        }
+
+        .edicion summary {
+            display: inline-block;
+            padding: 9px 13px;
+            background: #e8eef6;
+            color: #24476b;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .formulario-edicion {
+            min-width: 240px;
+            margin-top: 10px;
+            padding: 15px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        .formulario-edicion label {
+            font-size: 13px;
+        }
+
+        .formulario-edicion input,
+        .formulario-edicion textarea {
+            padding: 9px;
+            font-size: 14px;
+        }
+
+        .boton-guardar {
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .acciones {
+            min-width: 190px;
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="contenedor">
+
+    <section class="panel">
+
+        <h1>Administración de escalas</h1>
+
+        <p class="descripcion">
+            Administrá las escalas de calificación correspondientes
+            a esta configuración educativa.
+        </p>
+
+        <div class="institucion">
+
+            <strong>Institución:</strong>
+            <span th:text="${nombreInstitucion}"></span>
+
+            <br><br>
+
+            <strong>Configuración:</strong>
+            <span th:text="${configuracion.nombre}"></span>
+
+            <br>
+
+            <strong>Nivel educativo:</strong>
+            <span th:text="${configuracion.nivelEducativo}"></span>
+
+            <br>
+
+            <strong>Tipo de escala:</strong>
+            <span th:text="${configuracion.tipoEscala}"></span>
+
+        </div>
+
+        <div th:if="${mensajeExito}"
+             class="mensaje exito"
+             th:text="${mensajeExito}">
+        </div>
+
+        <div th:if="${mensajeError}"
+             class="mensaje error"
+             th:text="${mensajeError}">
+        </div>
+
+        <h2>Registrar nueva escala</h2>
+
+        <form class="formulario"
+              th:action="@{/admin-institucional/escalas-calificacion/{id}/registrar(id=${configuracion.id})}"
+              method="post">
+
+            <label for="nombre">Nombre de la escala</label>
+
+            <input type="text"
+                   id="nombre"
+                   name="nombre"
+                   maxlength="100"
+                   required
+                   placeholder="Ejemplo: Escala institucional">
+
+            <label for="descripcion">Descripción</label>
+
+            <textarea id="descripcion"
+                      name="descripcion"
+                      maxlength="300"
+                      placeholder="Descripción de la escala"></textarea>
+
+            <button type="submit" class="boton">
+                Registrar escala
+            </button>
+
+        </form>
+
+        <h2>Escalas registradas</h2>
+
+        <div class="tabla-contenedor">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="escala : ${escalas}">
+
+                        <td th:text="${escala.id}"></td>
+
+                        <td th:text="${escala.nombre}"></td>
+
+                        <td th:text="${escala.descripcion != null
+                            ? escala.descripcion : '-'}"></td>
+
+                        <td>
+
+                            <span th:if="${escala.activa}"
+                                  class="activa">
+                                Activa
+                            </span>
+
+                            <span th:unless="${escala.activa}"
+                                  class="inactiva">
+                                Inactiva
+                            </span>
+
+                        </td>
+
+                        <td class="acciones">
+
+                            <a class="boton"
+                               th:if="${escala.activa}"
+                               th:href="@{/admin-institucional/escalas-calificacion/{configuracionId}/{escalaId}(configuracionId=${configuracion.id},escalaId=${escala.id})}">
+                                Administrar valores
+                            </a>
+
+                            <details class="edicion"
+                                     th:if="${escala.activa}">
+
+                                <summary>Editar escala</summary>
+
+                                <form method="post"
+                                      class="formulario-edicion"
+                                      th:action="@{/admin-institucional/escalas-calificacion/{configuracionId}/{escalaId}/editar(
+                                          configuracionId=${configuracion.id},
+                                          escalaId=${escala.id})}">
+
+                                    <label>Nombre de la escala</label>
+
+                                    <input type="text"
+                                           name="nombre"
+                                           th:value="${escala.nombre}"
+                                           maxlength="100"
+                                           required>
+
+                                    <label>Descripción</label>
+
+                                    <textarea name="descripcion"
+                                              maxlength="300"
+                                              th:text="${escala.descripcion}"></textarea>
+
+                                    <button type="submit"
+                                            class="boton boton-guardar">
+                                        Guardar cambios
+                                    </button>
+
+                                </form>
+
+                            </details>
+
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(escalas)}">
+
+                        <td colspan="5" class="vacio">
+                            Todavía no hay escalas registradas
+                            para esta configuración.
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <a class="volver"
+           th:href="@{/admin-institucional/escalas-calificacion}">
+            Volver a configuraciones
+        </a>
+
+        <a class="volver"
+           th:href="@{/admin-institucional}">
+            Volver al panel
+        </a>
+
+    </section>
+
+</main>
+
+</body>
+</html>
+

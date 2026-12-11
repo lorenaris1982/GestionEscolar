@@ -1,32 +1,86 @@
+
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Modificar mis datos</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
 </head>
 
 <body>
 
-    <h1>Modificar mis datos</h1>
+<div class="admin-layout">
 
-   <form action="/alumno/modificar" method="post">
-    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+    <main class="main-content">
 
-    <label for="mail">Mail:</label>
-    <input type="email" id="mail" name="mail" th:value="${alumno.mail}">
+        <header class="topbar">
+            <div>
+                <h1>Modificar mis datos</h1>
+                <p>Mi información personal</p>
+            </div>
+        </header>
 
-    <br><br>
+        <section class="contenido-principal">
 
-    <label for="telefono">Teléfono:</label>
-    <input type="text" id="telefono" name="telefono" th:value="${alumno.telefono}">
+            <div class="modulo-card">
 
-    <br><br>
+                <h2>Datos de contacto</h2>
 
-    <button type="submit">Guardar cambios</button>
+                <p class="texto-ayuda">
+                    Desde aquí podés actualizar tu correo electrónico
+                    y número de teléfono.
+                </p>
 
-</form>
+                <form th:action="@{/alumno/modificar}"
+                      method="post">
+
+                    <input type="hidden"
+                           th:name="${_csrf.parameterName}"
+                           th:value="${_csrf.token}">
+
+                    <div class="campo-formulario">
+                        <label for="mail">Correo electrónico:</label>
+
+                        <input type="email"
+                               id="mail"
+                               name="mail"
+                               th:value="${alumno.mail}">
+                    </div>
+
+                    <div class="campo-formulario">
+                        <label for="telefono">Teléfono:</label>
+
+                        <input type="text"
+                               id="telefono"
+                               name="telefono"
+                               th:value="${alumno.telefono}">
+                    </div>
+
+                    <div class="acciones-superiores">
+
+                        <button type="submit" class="btn-principal">
+                            Guardar cambios
+                        </button>
+
+                        <a th:href="@{/alumno}"
+                           class="btn-secundario">
+                            Cancelar
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
 
 </body>
-
 </html>

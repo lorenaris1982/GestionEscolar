@@ -108,59 +108,7 @@ public class Prueba1 {
         System.out.println("Programa finalizado.");
         
         
-     // PRUEBA DE LAS CLASES
-
-        Profesor profesor = new Profesor(
-                "Carlos",
-                "Gomez",
-                "22333444",
-                "Matemática"
-        );
-
-        Alumno alumno = new Alumno(
-                "Ana",
-                "Perez",
-                "33444555",
-                "A001",
-                "5",
-                "A",
-                "Mañana"
-        );
-
-        Materia materia = new Materia(
-                "MAT001",
-                "Matemática",
-                profesor
-        );
-
-        Inscripcion inscripcion = new Inscripcion(
-                alumno,
-                materia
-        );
-        
-        Usuario usuario1 = alumno;
-        Usuario usuario2 = profesor;
-
-        usuario1.mostrarRol();
-        usuario2.mostrarRol();
-        
-        if (usuario1 instanceof Alumno) {
-            System.out.println("Es un Alumno");
-            Alumno alumnoConvertido = (Alumno) usuario1;
-            alumnoConvertido.mostrarDatosAcademicos();
-        }
-        
-        if (usuario2 instanceof Profesor) {
-            System.out.println("Es un Profesor");
-        }      
-        
-
-        alumno.mostrarInformacion();
-        alumno.mostrarDatosAcademicos();
-
-        materia.mostrarInformacion();
-
-        inscripcion.mostrarInformacion();
+   
 
         sc.close();
     }

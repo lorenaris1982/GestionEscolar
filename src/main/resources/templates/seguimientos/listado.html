@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registros de seguimiento | Gestión Escolar</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+    <style>
+        .contenido {
+            padding: 25px;
+        }
+
+        .bloque {
+            background: white;
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.06);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #e9eef8;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 9px 14px;
+            background: #1e2b4a;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .mensaje {
+            padding: 14px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        .exito {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .vacio {
+            padding: 18px;
+            background: #f4f6fa;
+            border-radius: 7px;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+        }
+    </style>
+</head>
+
+<body>
+<div class="admin-layout">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h2>Gestión Escolar</h2>
+            <p>Registros de seguimiento</p>
+        </div>
+
+        <nav>
+            <a th:if="${rolVista == 'profesor'}"
+               th:href="@{/profesor}">Volver al panel</a>
+
+            <a th:if="${rolVista == 'preceptor'}"
+               th:href="@{/preceptor}">Volver al panel</a>
+
+            <a th:href="@{/informes-pedagogicos/profesor}"
+               th:if="${rolVista == 'profesor'}">
+                Informes pedagógicos
+            </a>
+        </nav>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>Registros de seguimiento</h1>
+                <p th:text="${institucion.nombre}"></p>
+            </div>
+            <span class="estado" th:text="${rolVista}"></span>
+        </header>
+
+        <div class="contenido">
+
+            <div th:if="${mensaje}" class="mensaje exito"
+                 th:text="${mensaje}"></div>
+
+            <div th:if="${error}" class="mensaje error"
+                 th:text="${error}"></div>
+
+            <section class="bloque">
+                <h2>Alumnos y grupos habilitados</h2>
+
+                <p>
+                    Desde esta sección podés registrar observaciones
+                    y realizar el seguimiento de las trayectorias educativas.
+                </p>
+
+                <div th:if="${#lists.isEmpty(integraciones)}" class="vacio">
+                    No tenés alumnos habilitados para registrar seguimientos
+                    en este momento.
+                </div>
+
+                <div th:unless="${#lists.isEmpty(integraciones)}"
+                     class="tabla-contenedor">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Alumno</th>
+                                <th>Grupo</th>
+                                <th>Período lectivo</th>
+                                <th>Ingreso al grupo</th>
+                                <th>Egreso</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr th:each="integracion : ${integraciones}">
+                                <td>
+                                    <span th:text="${integracion.inscripcion.alumno.perfilUsuario.identidadUsuario.apellido}"></span>,
+                                    <span th:text="${integracion.inscripcion.alumno.perfilUsuario.identidadUsuario.nombre}"></span>
+                                </td>
+
+                                <td th:text="${integracion.grupoAcademico.nombre}"></td>
+
+                                <td th:text="${integracion.inscripcion.periodoLectivo.nombre}"></td>
+
+                                <td th:text="${#temporals.format(integracion.fechaIngreso, 'dd/MM/yyyy')}"></td>
+
+                                <td>
+                                    <span th:if="${integracion.fechaEgreso != null}"
+                                          th:text="${#temporals.format(integracion.fechaEgreso, 'dd/MM/yyyy')}"></span>
+                                    <span th:if="${integracion.fechaEgreso == null}">-</span>
+                                </td>
+
+                                <td>
+                                    <a class="boton"
+                                       th:if="${rolVista == 'profesor'}"
+                                       th:href="@{/seguimientos/profesor/nuevo(integracionId=${integracion.id})}">
+                                        Registrar seguimiento
+                                    </a>
+
+                                    <a class="boton"
+                                       th:if="${rolVista == 'preceptor'}"
+                                       th:href="@{/seguimientos/preceptor/nuevo(integracionId=${integracion.id})}">
+                                        Registrar seguimiento
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="bloque">
+                <h2>Mis registros realizados</h2>
+
+                <div th:if="${#lists.isEmpty(registros)}" class="vacio">
+                    Todavía no registraste seguimientos.
+                </div>
+
+                <div th:unless="${#lists.isEmpty(registros)}"
+                     class="tabla-contenedor">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Alumno</th>
+                                <th>Grupo</th>
+                                <th>Dimensión</th>
+                                <th>Tipo</th>
+                                <th>Descripción</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr th:each="registro : ${registros}">
+                                <td th:text="${#temporals.format(registro.fecha, 'dd/MM/yyyy')}"></td>
+
+                                <td>
+                                    <span th:text="${registro.integracionGrupoAcademico.inscripcion.alumno.perfilUsuario.identidadUsuario.apellido}"></span>,
+                                    <span th:text="${registro.integracionGrupoAcademico.inscripcion.alumno.perfilUsuario.identidadUsuario.nombre}"></span>
+                                </td>
+
+                                <td th:text="${registro.integracionGrupoAcademico.grupoAcademico.nombre}"></td>
+
+                                <td th:text="${registro.dimension}"></td>
+
+                                <td th:text="${registro.tipoRegistro}"></td>
+
+                                <td th:text="${registro.descripcion}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>
+</body>
+</html>

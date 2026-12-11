@@ -1,6 +1,11 @@
+
 package ar.codigomariano.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -9,162 +14,155 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ar.codigomariano.ejemplo1.domain.Alumno;
+import ar.codigomariano.ejemplo1.domain.IdentidadUsuario;
+import ar.codigomariano.ejemplo1.domain.Institucion;
+import ar.codigomariano.ejemplo1.domain.PerfilUsuario;
+import ar.codigomariano.ejemplo1.domain.RolUsuario;
 import ar.codigomariano.exception.AlumnoInvalidoException;
 import ar.codigomariano.repository.AlumnoRepository;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import ar.codigomariano.service.IdentidadUsuarioService;
 
 @ExtendWith(MockitoExtension.class)
-public class AlumnoServiceTest {
-	
-	@Mock
-	AlumnoRepository alumnoRepository;
-	
-	@Mock
-	PasswordEncoder passwordEncoder;
+class AlumnoServiceTest {
 
-	@Mock
-	IdentidadUsuarioService identidadUsuarioService;
-	
-	@InjectMocks
-	AlumnoService alumnoService;
-	
-	@Test
-	void debeRechazarDniConMenosDeOchoNumeros() {
+    @Mock
+    private AlumnoRepository alumnoRepository;
 
-	    Alumno alumno = new Alumno(
-	    		   "Ana",
-	               "Perez",
-	               "1234567",
-	               "1234567",
-	               "5",
-	               "A",
-	               "Mañana"
-	           	           
-	    );
-	
+    @Mock
+    private PerfilUsuario perfilUsuario;
 
-	    //AlumnoService alumnoService = null;
+    @Mock
+    private IdentidadUsuario identidadUsuario;
 
-	    assertThrows(
-	            AlumnoInvalidoException.class,
-	            () -> alumnoService.guardar(alumno));
-	};
-	            
-	            @Test
-	    		void debeRechazarAlumnoSinDni() {
+    @Mock
+    private Institucion institucion;
 
-	    		    Alumno alumno = new Alumno(
-	    		    		   "Ana",
-	    		               "Perez",
-	    		               "",
-	    		               "",
-	    		               "5",
-	    		               "A",
-	    		               "Mañana"
-	    		           	           
-	    		    );
-	            
+    @InjectMocks
+    private AlumnoService alumnoService;
 
-	    		    //AlumnoService alumnoService = null;
 
-	    		    assertThrows(
-	    		            AlumnoInvalidoException.class,
-	    		            () -> alumnoService.guardar(alumno)
-	    		    );
-	   
-	    
-	    
-	}
+private Alumno crearAlumno(String dni) {
 
-	            
-	            @Test
-	            void debeRechazarDniYLegajoDiferentes() {
+    org.mockito.Mockito.lenient()
+            .when(perfilUsuario.getRol())
+            .thenReturn(RolUsuario.ALUMNO);
 
-	                Alumno alumno = new Alumno(
-	                        "Ana",
-	                        "Perez",
-	                        "12345678",
-	                        "87654321",
-	                        "5",
-	                        "A",
-	                        "Mañana"
-	                );
+    org.mockito.Mockito.lenient()
+            .when(perfilUsuario.getInstitucion())
+            .thenReturn(institucion);
 
-	                assertThrows(
-	                        AlumnoInvalidoException.class,
-	                        () -> alumnoService.guardar(alumno)
-	                );
-	            }
-	            
-	            @Test
-	            void debeRechazarCursoFueraDeRango() {
+    org.mockito.Mockito.lenient()
+            .when(perfilUsuario.getIdentidadUsuario())
+            .thenReturn(identidadUsuario);
 
-	                Alumno alumno = new Alumno(
-	                        "Ana",
-	                        "Perez",
-	                        "12345678",
-	                        "12345678",
-	                        "8",
-	                        "A",
-	                        "Mañana"
-	                );
+    org.mockito.Mockito.lenient()
+            .when(identidadUsuario.getDni())
+            .thenReturn(dni);
 
-	                assertThrows(
-	                        AlumnoInvalidoException.class,
-	                        () -> alumnoService.guardar(alumno)
-	                );
-	            }
-	            
-	        
-	    
-	            
-	            @Test
-	            void debeGuardarAlumnoValido() {
+    org.mockito.Mockito.lenient()
+            .when(identidadUsuario.getNombre())
+            .thenReturn("Ana");
 
-	                Alumno alumno = new Alumno(
-	                        "Ana",
-	                        "Perez",
-	                        "12345678",
-	                        "12345678",
-	                        "5",
-	                        "A",
-	                        "Mañana"
-	                );
+    org.mockito.Mockito.lenient()
+            .when(identidadUsuario.getApellido())
+            .thenReturn("Perez");
 
-	                alumno.completarDatos(
-	                        "15/05/2010",
-	                        "ana@email.com",
-	                        "1122334455"
-	                );
+    org.mockito.Mockito.lenient()
+            .when(identidadUsuario.getMail())
+            .thenReturn("ana@email.com");
 
-	                alumno.setContrasena("Clave123");
+    org.mockito.Mockito.lenient()
+            .when(identidadUsuario.getFechaNacimiento())
+            .thenReturn("15/05/2010");
 
-	                org.mockito.Mockito.when(
-	                        passwordEncoder.encode(org.mockito.ArgumentMatchers.anyString())
-	                ).thenReturn("password-encriptada");
+    org.mockito.Mockito.lenient()
+            .when(identidadUsuario.getTelefono())
+            .thenReturn("1122334455");
 
-	                org.mockito.Mockito.when(
-	                        identidadUsuarioService.obtenerOCrearIdentidad(
-	                                "12345678",
-	                                "password-encriptada"
-	                        )
-	                ).thenReturn(new ar.codigomariano.ejemplo1.domain.IdentidadUsuario(
-	                        "12345678", "password-encriptada"
-	                ));
+    return new Alumno(
+            perfilUsuario,
+            dni,
+            "5",
+            "A",
+            "Mañana"
+    );
+}
 
-	                org.mockito.Mockito.when(alumnoRepository.save(alumno))
-	                        .thenReturn(alumno);
 
-	                Alumno resultado = alumnoService.guardar(alumno);
+    @Test
+    void debeRechazarDniConMenosDeOchoNumeros() {
 
-	                assertNotNull(resultado);
-	                assertEquals("12345678", resultado.getDni());
-	                assertEquals("Ana", resultado.getNombre());
+        Alumno alumno = crearAlumno("1234567");
 
-	                org.mockito.Mockito.verify(alumnoRepository).save(alumno);
-	            }
-	            
+        assertThrows(
+                AlumnoInvalidoException.class,
+                () -> alumnoService.guardar(alumno)
+        );
+    }
+
+    @Test
+    void debeRechazarAlumnoSinDni() {
+
+        Alumno alumno = crearAlumno("");
+
+        assertThrows(
+                AlumnoInvalidoException.class,
+                () -> alumnoService.guardar(alumno)
+        );
+    }
+
+    @Test
+    void debeRechazarAlumnoSinNombre() {
+
+        Alumno alumno = crearAlumno("12345678");
+
+        when(identidadUsuario.getNombre()).thenReturn("");
+
+        assertThrows(
+                AlumnoInvalidoException.class,
+                () -> alumnoService.guardar(alumno)
+        );
+    }
+
+    @Test
+    void debeRechazarMailInvalido() {
+
+        Alumno alumno = crearAlumno("12345678");
+
+        when(identidadUsuario.getMail()).thenReturn("correo-invalido");
+
+        assertThrows(
+                AlumnoInvalidoException.class,
+                () -> alumnoService.guardar(alumno)
+        );
+    }
+
+    @Test
+    void debeRechazarFechaDeNacimientoInvalida() {
+
+        Alumno alumno = crearAlumno("12345678");
+
+        when(identidadUsuario.getFechaNacimiento())
+                .thenReturn("31/02/2010");
+
+        assertThrows(
+                AlumnoInvalidoException.class,
+                () -> alumnoService.guardar(alumno)
+        );
+    }
+
+    @Test
+    void debeGuardarAlumnoValido() {
+
+        Alumno alumno = crearAlumno("12345678");
+
+        when(alumnoRepository.save(alumno)).thenReturn(alumno);
+
+        Alumno resultado = alumnoService.guardar(alumno);
+
+        assertNotNull(resultado);
+        assertEquals("12345678", resultado.getIdentidadUsuario().getDni());
+        assertEquals("Ana", resultado.getIdentidadUsuario().getNombre());
+
+        verify(alumnoRepository).save(alumno);
+    }
 }

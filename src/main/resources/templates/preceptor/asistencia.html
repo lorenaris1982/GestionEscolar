@@ -1,0 +1,256 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de asistencia</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+            margin: 0;
+            padding: 30px;
+            color: #263247;
+        }
+
+        .contenedor {
+            max-width: 1200px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #1e2b4a;
+            margin-top: 0;
+        }
+
+        .datos {
+            background: #eef1fc;
+            padding: 18px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .mensaje-exito {
+            background: #d1e7dd;
+            color: #0f5132;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .mensaje-error {
+            background: #f8d7da;
+            color: #842029;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #e9eef8;
+        }
+
+        select, textarea {
+            padding: 9px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            min-width: 150px;
+            resize: vertical;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 11px 18px;
+            background: #1e2b4a;
+            color: white;
+            text-decoration: none;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .boton:hover {
+            background: #34466d;
+        }
+
+        .secundario {
+            background: #6c757d;
+        }
+
+        .vacia {
+            background: #f8f9fc;
+            padding: 20px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+ <h2>Registro diario de asistencia</h2>
+
+<div class="datos-asistencia">
+
+    <p>
+        <strong>Preceptor:</strong>
+        <span th:text="${perfil.identidadUsuario.nombre + ' ' + perfil.identidadUsuario.apellido}"></span>
+    </p>
+
+    <p>
+        <strong>Institución:</strong>
+        <span th:text="${perfil.institucion.nombre}"></span>
+    </p>
+
+    <p>
+        <strong>Grupo:</strong>
+        <span th:text="${grupo.nombre}"></span>
+    </p>
+
+    <p>
+        <strong>Ciclo lectivo:</strong>
+        <span th:text="${periodo.nombre}"></span>
+    </p>
+
+    <p>
+        <strong>Fecha:</strong>
+        <span th:text="${#temporals.format(fecha, 'dd/MM/yyyy')}"></span>
+    </p>
+
+</div>
+
+    <div th:if="${mensajeExito}" class="mensaje-exito"
+         th:text="${mensajeExito}"></div>
+
+    <div th:if="${mensajeError}" class="mensaje-error"
+         th:text="${mensajeError}"></div>
+
+    <div th:if="${#lists.isEmpty(nomina)}" class="vacia">
+        No hay alumnos integrados a este grupo para la fecha seleccionada.
+    </div>
+
+    <form th:unless="${#lists.isEmpty(nomina)}"
+          th:action="@{/preceptor/asistencia/registrar}"
+          method="post">
+
+        <input type="hidden" name="grupoId" th:value="${grupoId}">
+        <input type="hidden" name="periodoId" th:value="${periodoId}">
+        <input type="hidden" name="fecha"
+               th:value="${#temporals.format(fecha, 'yyyy-MM-dd')}">
+
+        <h2>Nómina de alumnos</h2>
+
+        <p>Indicá el estado de asistencia de cada alumno.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Legajo</th>
+                    <th>Apellido</th>
+                    <th>Nombre</th>
+                    <th>Asistencia</th>
+                    <th>Observaciones</th>
+                </tr>
+            </thead>
+
+       
+<tbody>
+    <tr th:each="integracion : ${nomina}">
+
+        <td th:text="${integracion.inscripcion.alumno.numeroLegajo}"></td>
+
+        <td th:text="${integracion.inscripcion.alumno.identidadUsuario.apellido}"></td>
+
+        <td th:text="${integracion.inscripcion.alumno.identidadUsuario.nombre}"></td>
+
+        <td>
+            <span th:if="${asistencias.containsKey(integracion.id)}"
+                  th:text="${asistencias.get(integracion.id).estado}">
+            </span>
+
+            <select th:unless="${asistencias.containsKey(integracion.id)}"
+                    th:name="${'estados[' + integracion.id + ']'}"
+                    required>
+
+                <option value="">Seleccionar</option>
+
+                <option th:each="estado : ${estadosDisponibles}"
+                        th:value="${estado.name()}"
+                        th:text="${estado}">
+                </option>
+
+            </select>
+        </td>
+
+        <td>
+            <span th:if="${asistencias.containsKey(integracion.id)}"
+                  th:text="${asistencias.get(integracion.id).observacion}">
+            </span>
+
+            <textarea
+                th:unless="${asistencias.containsKey(integracion.id)}"
+                th:name="${'observaciones[' + integracion.id + ']'}"
+                maxlength="1000"
+                rows="2"
+                placeholder="Observación opcional">
+            </textarea>
+        </td>
+
+    </tr>
+</tbody>
+       
+        </table>
+
+        <div class="acciones">
+         <button
+    th:if="${asistencias.isEmpty()}"
+    type="submit"
+    class="boton">
+    Guardar asistencia del grupo
+</button>
+
+<p th:unless="${asistencias.isEmpty()}">
+    La asistencia de este grupo ya fue registrada para esta fecha.
+</p>
+
+            <a th:href="@{/preceptor}" class="boton secundario">
+                Volver al panel
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+</body>
+</html>

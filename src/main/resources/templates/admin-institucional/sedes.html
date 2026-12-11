@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de sedes | Gestión Escolar</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px 20px;
+            background: #f3f5f9;
+            font-family: Arial, sans-serif;
+            color: #263445;
+        }
+
+        .contenedor {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .panel {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+        }
+
+        h1, h2 {
+            color: #24476b;
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        h2 {
+            margin-top: 30px;
+            font-size: 21px;
+        }
+
+        .descripcion {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .institucion {
+            margin: 20px 0;
+            padding: 15px;
+            background: #eef2ff;
+            border-radius: 7px;
+        }
+
+        .mensaje {
+            margin: 15px 0;
+            padding: 13px;
+            border-radius: 6px;
+        }
+
+        .exito {
+            background: #e8f7ed;
+            color: #21834b;
+        }
+
+        .error {
+            background: #fdecec;
+            color: #bd3542;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 6px;
+            background: #24476b;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            margin: 3px;
+        }
+
+        .boton:hover {
+            background: #183653;
+        }
+
+        .boton-secundario {
+            background: #64748b;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #edf1f7;
+            color: #34445b;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .activa {
+            color: #21834b;
+            font-weight: bold;
+        }
+
+        .inactiva {
+            color: #bd3542;
+            font-weight: bold;
+        }
+
+        .vacio {
+            padding: 25px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 20px;
+            background: #24476b;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="contenedor">
+    <section class="panel">
+
+        <h1>Gestión de sedes</h1>
+
+        <p class="descripcion">
+            Administrá las sedes pertenecientes a tu institución.
+            Podés registrar nuevas sedes, modificar sus datos
+            y administrar su estado.
+        </p>
+
+        <div class="institucion">
+            <strong>Institución:</strong>
+            <span th:text="${nombreInstitucion}"></span>
+        </div>
+
+        <div th:if="${mensajeExito}"
+             class="mensaje exito"
+             th:text="${mensajeExito}">
+        </div>
+
+        <div th:if="${mensajeError}"
+             class="mensaje error"
+             th:text="${mensajeError}">
+        </div>
+
+        <h2>Sedes de la institución</h2>
+
+        <a class="boton"
+           th:href="@{/admin-institucional/sedes/registrar}">
+            Registrar nueva sede
+        </a>
+
+        <div class="tabla-contenedor">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Localidad</th>
+                        <th>Provincia</th>
+                        <th>Dirección</th>
+                        <th>Teléfono</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="sede : ${sedes}">
+
+                        <td th:text="${sede.id}"></td>
+
+                        <td th:text="${sede.nombre}"></td>
+
+                        <td th:text="${sede.localidad.nombre}"></td>
+
+                        <td th:text="${sede.localidad.provincia.nombre}"></td>
+
+                        <td th:text="${sede.direccion}"></td>
+
+                        <td th:text="${sede.telefono != null
+                            ? sede.telefono : '-'}"></td>
+
+                        <td>
+                            <span th:if="${sede.activa}"
+                                  class="activa">
+                                Activa
+                            </span>
+
+                            <span th:unless="${sede.activa}"
+                                  class="inactiva">
+                                Inactiva
+                            </span>
+                        </td>
+
+                        <td>
+
+                            <a class="boton"
+                               th:href="@{/admin-institucional/sedes/{id}/editar(id=${sede.id})}">
+                                Editar
+                            </a>
+
+                            <form th:if="${sede.activa}"
+                                  th:action="@{/admin-institucional/sedes/{id}/desactivar(id=${sede.id})}"
+                                  method="post"
+                                  style="display:inline;">
+
+                                <button type="submit"
+                                        class="boton"
+                                        onclick="return confirm('¿Querés desactivar esta sede?');">
+                                    Desactivar
+                                </button>
+                            </form>
+
+                            <form th:unless="${sede.activa}"
+                                  th:action="@{/admin-institucional/sedes/{id}/reactivar(id=${sede.id})}"
+                                  method="post"
+                                  style="display:inline;">
+
+                                <button type="submit"
+                                        class="boton"
+                                        onclick="return confirm('¿Querés reactivar esta sede?');">
+                                    Reactivar
+                                </button>
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(sedes)}">
+                        <td colspan="8" class="vacio">
+                            Esta institución todavía no tiene sedes registradas.
+                            Podés crear la primera utilizando el botón
+                            Registrar nueva sede.
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <a class="volver"
+           th:href="@{/admin-institucional}">
+            Volver al panel
+        </a>
+
+    </section>
+</main>
+
+</body>
+</html>

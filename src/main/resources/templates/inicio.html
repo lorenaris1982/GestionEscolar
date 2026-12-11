@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Inicio - Gestión Escolar</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .contenedor {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #243447;
+        }
+
+        .perfil {
+            background: #eef2ff;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="contenedor">
+
+        <h1>Gestión Escolar</h1>
+
+        <p>Bienvenido/a al sistema.</p>
+
+        <div class="perfil">
+            <strong>Perfil seleccionado:</strong>
+            <span th:text="${rol}">ROL</span>
+        </div>
+
+        <p>
+            Desde aquí accederás a las funciones correspondientes
+            a tu perfil y ámbito institucional.
+        </p>
+
+        <p>
+            Los módulos específicos estarán disponibles
+            a medida que avancemos con su desarrollo.
+        </p>
+
+        <form th:action="@{/logout}" method="post">
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit">Cerrar sesión</button>
+        </form>
+
+    </div>
+
+</body>
+</html>

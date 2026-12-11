@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Período Lectivo</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Registrar Período Lectivo</h1>
+
+    <p th:text="${nombreInstitucion}"></p>
+
+    <div th:if="${mensajeError}" class="alert alert-danger"
+         th:text="${mensajeError}"></div>
+
+    <form th:action="@{/admin-institucional/periodos-lectivos/registrar}"
+          method="post">
+
+        <div>
+            <label for="nombre">Nombre del período:</label>
+            <input type="text"
+                   id="nombre"
+                   name="nombre"
+                   maxlength="100"
+                   placeholder="Ej.: Ciclo Lectivo 2027"
+                   required>
+        </div>
+
+        <div>
+            <label for="ofertaEducativaId">
+                Oferta educativa:
+            </label>
+
+            <select id="ofertaEducativaId"
+                    name="ofertaEducativaId"
+                    required>
+
+                <option value="">Seleccionar oferta</option>
+
+                <option th:each="oferta : ${ofertas}"
+                        th:value="${oferta.id}"
+                        th:text="${oferta.nivelEducativo}
+                            + ' - '
+                            + (${oferta.sede != null ? oferta.sede.nombre : 'Institucional'})">
+                </option>
+            </select>
+        </div>
+
+        <div>
+            <label for="tipoPeriodo">Tipo de período:</label>
+
+            <select id="tipoPeriodo"
+                    name="tipoPeriodo"
+                    required>
+
+                <option value="">Seleccionar tipo</option>
+
+                <option th:each="tipo : ${tiposPeriodo}"
+                        th:value="${tipo}"
+                        th:text="${tipo}">
+                </option>
+            </select>
+        </div>
+
+        <div>
+            <label for="fechaInicio">Fecha de inicio:</label>
+            <input type="date"
+                   id="fechaInicio"
+                   name="fechaInicio"
+                   required>
+        </div>
+
+        <div>
+            <label for="fechaFin">Fecha de finalización:</label>
+            <input type="date"
+                   id="fechaFin"
+                   name="fechaFin"
+                   required>
+        </div>
+
+        <br>
+
+        <button type="submit">Guardar período lectivo</button>
+
+        <a th:href="@{/admin-institucional/periodos-lectivos}">
+            Cancelar
+        </a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

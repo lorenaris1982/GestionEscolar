@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Ficha del usuario</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Ficha del usuario</h1>
+                <p>Administración de datos personales y perfiles institucionales</p>
+            </div>
+
+            <a th:href="@{/admin-institucional}"
+               class="btn-volver">
+                Menú principal
+            </a>
+        </header>
+
+        <section class="contenido-principal">
+
+            <!-- MENSAJES -->
+            <div th:if="${mensajeExito}"
+                 class="mensaje-exito"
+                 th:text="${mensajeExito}">
+            </div>
+
+            <div th:if="${mensajeError}"
+                 class="mensaje-error"
+                 th:text="${mensajeError}">
+            </div>
+
+            <!-- DATOS PERSONALES -->
+            <div class="modulo-card">
+
+                <h2>Datos personales</h2>
+
+                <p>
+                    <strong>Institución:</strong>
+                    <span th:text="${nombreInstitucion}"></span>
+                </p>
+
+                <div class="datos-plan">
+
+                    <p>
+                        <strong>Nombre:</strong>
+                        <span th:text="${usuario.nombre}"></span>
+                    </p>
+
+                    <p>
+                        <strong>Apellido:</strong>
+                        <span th:text="${usuario.apellido}"></span>
+                    </p>
+
+                    <p>
+                        <strong>DNI:</strong>
+                        <span th:text="${usuario.dni}"></span>
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- PERFILES ASOCIADOS -->
+            <div class="modulo-card">
+
+                <h2>Perfiles asociados a esta institución</h2>
+
+                <div class="tabla-contenedor">
+
+                    <table class="tabla-datos">
+
+                        <thead>
+                            <tr>
+                                <th>Rol</th>
+                                <th>Sede</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="perfil : ${usuario.perfiles}">
+
+                                <td th:text="${perfil.rol}"></td>
+
+                                <td th:text="${perfil.nombreSede}"></td>
+
+                                <td>
+                                    <span th:if="${perfil.activo}"
+                                          class="estado-activo">
+                                        Activo
+                                    </span>
+
+                                    <span th:unless="${perfil.activo}"
+                                          class="estado-inactivo">
+                                        Inactivo
+                                    </span>
+                                </td>
+
+                                <td class="acciones-tabla">
+
+                                    <!-- DESACTIVAR PERFIL -->
+                                    <form th:if="${perfil.activo}"
+                                          th:action="@{/admin-institucional/usuarios/{identidadId}/perfiles/{perfilId}/desactivar(
+                                              identidadId=${usuario.identidadId},
+                                              perfilId=${perfil.perfilId}
+                                          )}"
+                                          method="post">
+
+                                        <input type="hidden"
+                                               th:name="${_csrf.parameterName}"
+                                               th:value="${_csrf.token}">
+
+                                        <button type="submit"
+                                                class="btn-secundario">
+                                            Desactivar
+                                        </button>
+
+                                    </form>
+
+                                    <!-- REACTIVAR PERFIL -->
+                                    <form th:if="${!perfil.activo}"
+                                          th:action="@{/admin-institucional/usuarios/{identidadId}/perfiles/{perfilId}/reactivar(
+                                              identidadId=${usuario.identidadId},
+                                              perfilId=${perfil.perfilId}
+                                          )}"
+                                          method="post">
+
+                                        <input type="hidden"
+                                               th:name="${_csrf.parameterName}"
+                                               th:value="${_csrf.token}">
+
+                                        <button type="submit"
+                                                class="btn-secundario">
+                                            Reactivar
+                                        </button>
+
+                                    </form>
+
+                                </td>
+
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(usuario.perfiles)}">
+                                <td colspan="4">
+                                    El usuario todavía no tiene perfiles asociados.
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+            <!-- ASIGNAR NUEVO PERFIL -->
+            <div class="modulo-card">
+
+                <h2>Asignar un nuevo perfil</h2>
+
+                <p>
+                    Seleccioná el rol y, si corresponde, la sede
+                    en la que tendrá alcance el nuevo perfil.
+                </p>
+
+                <form th:action="@{/admin-institucional/usuarios/{id}/perfiles(id=${usuario.identidadId})}"
+                      method="post"
+                      class="formulario-filtro">
+
+                    <input type="hidden"
+                           th:name="${_csrf.parameterName}"
+                           th:value="${_csrf.token}">
+
+                    <div class="campo-formulario">
+
+                        <label for="rol">
+                            Seleccionar rol:
+                        </label>
+
+                        <select id="rol"
+                                name="rol"
+                                required>
+
+                            <option value="">
+                                Seleccionar...
+                            </option>
+
+                            <option value="DIRECTIVO">Directivo</option>
+                            <option value="PRECEPTOR">Preceptor</option>
+                            <option value="PROFESOR">Profesor</option>
+                            <option value="ALUMNO">Alumno</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="campo-formulario">
+
+                        <label for="sedeId">
+                            Sede:
+                        </label>
+
+                        <select id="sedeId" name="sedeId">
+
+                            <option value="">
+                                Sin sede asignada
+                            </option>
+
+                            <option th:each="sede : ${sedes}"
+                                    th:value="${sede.id}"
+                                    th:text="${sede.nombre}">
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="acciones-superiores">
+
+                        <button type="submit"
+                                class="btn-principal">
+                            Asignar perfil
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+            <!-- NAVEGACIÓN -->
+            <div class="acciones-superiores">
+
+                <a th:href="@{/admin-institucional/usuarios}"
+                   class="btn-secundario">
+                    Volver a la consulta de usuarios
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
+

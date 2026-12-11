@@ -1,0 +1,447 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle del usuario - Administrador de Sede</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f3f5f8;
+            color: #263445;
+        }
+
+        .contenedor {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+            margin-bottom: 22px;
+        }
+
+        h1, h2 {
+            margin-top: 0;
+        }
+
+        .contexto {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .datos {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .dato {
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 7px;
+        }
+
+        .dato label {
+            display: block;
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .dato strong {
+            font-size: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 13px 10px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #f8fafc;
+        }
+
+        .estado {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+
+        .activo {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .inactivo {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 9px 13px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .principal {
+            background: #2563eb;
+            color: white;
+        }
+
+        .secundario {
+            background: #e8edf5;
+            color: #263445;
+        }
+
+        .peligro {
+            background: #dc2626;
+            color: white;
+        }
+
+        .exito {
+            background: #15803d;
+            color: white;
+        }
+
+        .mensaje {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .mensaje-exito {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .mensaje-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .formulario {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .grupo {
+            margin-bottom: 5px;
+        }
+
+        .grupo label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        .academicos {
+            grid-column: 1 / -1;
+            border: 1px solid #dbe3ed;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .academicos h3 {
+            margin-top: 0;
+        }
+
+        .academicos[hidden] {
+            display: none;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .vacio {
+            color: #64748b;
+            padding: 15px 0;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 15px;
+            }
+
+            .datos, .formulario {
+                grid-template-columns: 1fr;
+            }
+
+            .tabla-contenedor {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="contenedor">
+
+    <header>
+        <h1>Detalle del usuario</h1>
+
+        <p class="contexto">
+            <strong th:text="${nombreInstitucion}"></strong>
+            · Sede:
+            <strong th:text="${nombreSede}"></strong>
+        </p>
+    </header>
+
+    <section class="panel">
+
+        <div th:if="${mensajeExito}"
+             class="mensaje mensaje-exito"
+             th:text="${mensajeExito}">
+        </div>
+
+        <div th:if="${mensajeError}"
+             class="mensaje mensaje-error"
+             th:text="${mensajeError}">
+        </div>
+
+        <h2>Datos personales</h2>
+
+        <div class="datos">
+            <div class="dato">
+                <label>Nombre</label>
+                <strong th:text="${usuario.nombre}"></strong>
+            </div>
+
+            <div class="dato">
+                <label>Apellido</label>
+                <strong th:text="${usuario.apellido}"></strong>
+            </div>
+
+            <div class="dato">
+                <label>DNI</label>
+                <strong th:text="${usuario.dni}"></strong>
+            </div>
+
+            <div class="dato">
+                <label>Identificador</label>
+                <strong th:text="${usuario.identidadId}"></strong>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Perfiles asignados en esta sede</h2>
+
+        <div th:if="${#lists.isEmpty(usuario.perfiles)}"
+             class="vacio">
+            No hay perfiles asociados a esta sede.
+        </div>
+
+        <div class="tabla-contenedor"
+             th:unless="${#lists.isEmpty(usuario.perfiles)}">
+
+            <table>
+                <thead>
+                <tr>
+                    <th>Perfil</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="perfil : ${usuario.perfiles}">
+
+                    <td th:text="${perfil.rol}"></td>
+
+                    <td>
+                        <span th:if="${perfil.activo}"
+                              class="estado activo">
+                            Activo
+                        </span>
+
+                        <span th:unless="${perfil.activo}"
+                              class="estado inactivo">
+                            Inactivo
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="acciones">
+
+                            <form th:if="${perfil.activo}"
+                                  method="post"
+                                  th:action="@{/admin-sede/usuarios/{identidadId}/perfiles/{perfilId}/desactivar(
+                                      identidadId=${usuario.identidadId},
+                                      perfilId=${perfil.perfilId})}">
+
+                                <button type="submit"
+                                        class="boton peligro">
+                                    Desactivar
+                                </button>
+                            </form>
+
+                            <form th:unless="${perfil.activo}"
+                                  method="post"
+                                  th:action="@{/admin-sede/usuarios/{identidadId}/perfiles/{perfilId}/reactivar(
+                                      identidadId=${usuario.identidadId},
+                                      perfilId=${perfil.perfilId})}">
+
+                                <button type="submit"
+                                        class="boton exito">
+                                    Reactivar
+                                </button>
+                            </form>
+
+                        </div>
+                    </td>
+
+                </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Asignar un nuevo perfil en esta sede</h2>
+
+        <form method="post"
+              class="formulario"
+              th:action="@{/admin-sede/usuarios/{id}/perfiles(
+                  id=${usuario.identidadId})}">
+
+            <div class="grupo">
+                <label for="rol">Rol</label>
+
+                <select id="rol" name="rol" required>
+                    <option value="">Seleccionar rol</option>
+                    <option value="DIRECTIVO">Directivo</option>
+                    <option value="PRECEPTOR">Preceptor</option>
+                    <option value="PROFESOR">Profesor</option>
+                    <option value="ALUMNO">Alumno</option>
+                </select>
+            </div>
+
+            <fieldset id="datosAcademicos"
+                      class="academicos"
+                      hidden>
+
+                <h3>Datos académicos del alumno</h3>
+
+                <div class="grupo">
+                    <label for="numeroLegajo">Número de legajo</label>
+                    <input type="text"
+                           id="numeroLegajo"
+                           name="numeroLegajo">
+                </div>
+
+                <div class="grupo">
+                    <label for="curso">Curso</label>
+                    <input type="text"
+                           id="curso"
+                           name="curso">
+                </div>
+
+                <div class="grupo">
+                    <label for="division">División</label>
+                    <input type="text"
+                           id="division"
+                           name="division">
+                </div>
+
+                <div class="grupo">
+                    <label for="turno">Turno</label>
+                    <select id="turno" name="turno">
+                        <option value="">Seleccionar turno</option>
+                        <option value="MAÑANA">Mañana</option>
+                        <option value="TARDE">Tarde</option>
+                        <option value="VESPERTINO">Vespertino</option>
+                        <option value="NOCHE">Noche</option>
+                    </select>
+                </div>
+
+            </fieldset>
+
+            <div class="acciones">
+                <button type="submit" class="boton principal">
+                    Asignar perfil
+                </button>
+            </div>
+
+        </form>
+
+    </section>
+
+    <div class="acciones">
+        <a th:href="@{/admin-sede/usuarios}"
+           class="boton secundario">
+            Volver al listado
+        </a>
+    </div>
+
+</div>
+
+<script>
+    const selectorRol = document.getElementById("rol");
+    const datosAcademicos =
+        document.getElementById("datosAcademicos");
+
+    const camposAcademicos = [
+        document.getElementById("numeroLegajo"),
+        document.getElementById("curso"),
+        document.getElementById("division"),
+        document.getElementById("turno")
+    ];
+
+    function actualizarCamposAcademicos() {
+        const esAlumno = selectorRol.value === "ALUMNO";
+
+        datosAcademicos.hidden = !esAlumno;
+
+        camposAcademicos.forEach(campo => {
+            campo.required = esAlumno;
+        });
+    }
+
+    selectorRol.addEventListener("change", actualizarCamposAcademicos);
+
+    actualizarCamposAcademicos();
+</script>
+
+</body>
+</html>

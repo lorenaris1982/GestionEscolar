@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar profesor | Gestión Escolar</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px 20px;
+            background: #f3f5f9;
+            font-family: Arial, sans-serif;
+            color: #263445;
+        }
+
+        .contenedor {
+            max-width: 750px;
+            margin: auto;
+        }
+
+        .panel {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,.05);
+        }
+
+        h1 {
+            color: #24476b;
+        }
+
+        .institucion {
+            padding: 15px;
+            background: #eef2ff;
+            border-radius: 7px;
+            margin: 20px 0;
+        }
+
+        .grupo {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input, select {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccd4df;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .ayuda {
+            color: #68788a;
+            font-size: 13px;
+        }
+
+        .mensaje-error {
+            padding: 12px;
+            margin-bottom: 20px;
+            color: #842029;
+            background: #f8d7da;
+            border-radius: 6px;
+        }
+
+        .botones {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button, .volver {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .guardar {
+            background: #24476b;
+            color: white;
+        }
+
+        .volver {
+            background: #e5eaf0;
+            color: #24476b;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <section class="panel">
+
+        <h1>Registrar ficha docente</h1>
+
+        <div class="institucion">
+            <strong>Institución:</strong>
+            <span th:text="${nombreInstitucion}"></span>
+        </div>
+
+        <div th:if="${mensajeError}"
+             class="mensaje-error"
+             th:text="${mensajeError}">
+        </div>
+
+        <form method="post"
+              th:action="@{/admin-institucional/profesores/registrar}">
+
+            <div class="grupo">
+
+                <label for="perfilUsuarioId">
+                    Perfil docente *
+                </label>
+
+                <select id="perfilUsuarioId"
+                        name="perfilUsuarioId"
+                        required>
+
+                    <option value="">
+                        Seleccioná un profesor
+                    </option>
+
+                    <option th:each="perfil : ${perfilesDocentes}"
+                            th:value="${perfil.id}"
+                            th:text="${perfil.identidadUsuario.apellido
+                                + ', '
+                                + perfil.identidadUsuario.nombre
+                                + ' - DNI: '
+                                + perfil.identidadUsuario.dni}">
+                    </option>
+
+                </select>
+
+                <p class="ayuda">
+                    Solo aparecen perfiles PROFESOR activos
+                    que todavía no tienen ficha docente.
+                </p>
+
+            </div>
+
+            <div class="grupo">
+
+                <label for="especialidad">
+                    Especialidad *
+                </label>
+
+                <input type="text"
+                       id="especialidad"
+                       name="especialidad"
+                       maxlength="150"
+                       placeholder="Ej.: Matemática, Lengua, Ciencias Naturales"
+                       required>
+
+            </div>
+
+            <div class="botones">
+
+                <button type="submit" class="guardar">
+                    Crear ficha docente
+                </button>
+
+                <a class="volver"
+                   th:href="@{/admin-institucional/profesores}">
+                    Volver
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+</body>
+</html>

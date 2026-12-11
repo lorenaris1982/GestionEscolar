@@ -1,0 +1,466 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informes Pedagógicos</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .contenedor {
+            max-width: 1300px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        h1, h2 {
+            color: #263b57;
+        }
+
+        .subtitulo {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .seccion {
+            margin-top: 35px;
+        }
+
+        .mensaje {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .exito {
+            background: #dff3e4;
+            color: #216b37;
+        }
+
+        .error {
+            background: #f8dddd;
+            color: #a12c2c;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+            vertical-align: top;
+        }
+
+        th {
+            background: #263b57;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f5f7fa;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 9px 14px;
+            background: #315b89;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 13px;
+            border: none;
+            cursor: pointer;
+            margin: 3px;
+        }
+
+        .boton:hover {
+            background: #24466d;
+        }
+
+        .boton-volver {
+            display: inline-block;
+            padding: 10px 16px;
+            background: #e8edf3;
+            color: #263b57;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 22px;
+        }
+
+        .boton-revision {
+            background: #28764b;
+        }
+
+        .boton-revision:hover {
+            background: #1e5b39;
+        }
+
+        .boton-corregir {
+            background: #b87920;
+        }
+
+        .boton-corregir:hover {
+            background: #925d13;
+        }
+
+        .estado {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .borrador {
+            background: #fff0cc;
+            color: #805900;
+        }
+
+        .revision {
+            background: #dcecff;
+            color: #24568a;
+        }
+
+        .devuelto {
+            background: #ffe2d6;
+            color: #a33d1d;
+        }
+
+        .aprobado {
+            background: #dff3e4;
+            color: #216b37;
+        }
+
+        .entregado {
+            background: #e6e0f5;
+            color: #59428a;
+        }
+
+        .anulado {
+            background: #f8dddd;
+            color: #a12c2c;
+        }
+
+        .vacio {
+            padding: 25px;
+            text-align: center;
+            color: #777;
+            background: #f7f8fa;
+            border-radius: 6px;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        .formulario-accion {
+            margin: 5px 0;
+        }
+
+        .observaciones {
+            background: #fff5ed;
+            border-left: 4px solid #d77b39;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 4px;
+            max-width: 280px;
+            white-space: pre-wrap;
+        }
+
+        .acciones {
+            min-width: 190px;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 12px;
+            }
+
+            .contenedor {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <a th:href="@{/profesor}" class="boton-volver">
+        ← Volver al panel
+    </a>
+
+    <h1>Informes Pedagógicos</h1>
+
+    <p class="subtitulo">
+        Elaboración, seguimiento y corrección de informes individuales de los alumnos.
+    </p>
+
+    <!-- MENSAJES -->
+
+    <div th:if="${mensajeExito}"
+         class="mensaje exito"
+         th:text="${mensajeExito}">
+    </div>
+
+    <div th:if="${mensajeError}"
+         class="mensaje error"
+         th:text="${mensajeError}">
+    </div>
+
+    <!-- ALUMNOS HABILITADOS -->
+
+    <section class="seccion">
+
+        <h2>Alumnos habilitados para elaborar informes</h2>
+
+        <div th:if="${#lists.isEmpty(inscripciones)}"
+             class="vacio">
+
+            No tenés alumnos pendientes de elaboración de informes.
+
+        </div>
+
+        <div th:unless="${#lists.isEmpty(inscripciones)}"
+             class="tabla-contenedor">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Alumno</th>
+                        <th>DNI</th>
+                        <th>Legajo</th>
+                        <th>Curso</th>
+                        <th>División</th>
+                        <th>Turno</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="inscripcion : ${inscripciones}">
+
+                        <td th:text="${inscripcion.alumno.identidadUsuario.nombre
+                            + ' ' +
+                            inscripcion.alumno.identidadUsuario.apellido}">
+                        </td>
+
+                        <td th:text="${inscripcion.alumno.identidadUsuario.dni}"></td>
+
+                        <td th:text="${inscripcion.alumno.numeroLegajo}"></td>
+
+                        <td th:text="${inscripcion.alumno.curso}"></td>
+
+                        <td th:text="${inscripcion.alumno.division}"></td>
+
+                        <td th:text="${inscripcion.alumno.turno}"></td>
+
+                        <td>
+                            <a class="boton"
+                               th:href="@{/informes-pedagogicos/profesor/crear(inscripcionId=${inscripcion.id})}">
+                                Elaborar informe
+                            </a>
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- MIS INFORMES -->
+
+    <section class="seccion">
+
+        <h2>Mis informes pedagógicos</h2>
+
+        <div th:if="${#lists.isEmpty(informes)}"
+             class="vacio">
+
+            Todavía no elaboraste informes pedagógicos.
+
+        </div>
+
+        <div th:unless="${#lists.isEmpty(informes)}"
+             class="tabla-contenedor">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Alumno</th>
+                        <th>Título</th>
+                        <th>Período lectivo</th>
+                        <th>Desde</th>
+                        <th>Hasta</th>
+                        <th>Fecha de elaboración</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="informe : ${informes}">
+
+                        <td th:text="${informe.inscripcion.alumno.identidadUsuario.nombre
+                            + ' ' +
+                            informe.inscripcion.alumno.identidadUsuario.apellido}">
+                        </td>
+
+                        <td th:text="${informe.titulo}"></td>
+
+                        <td th:text="${informe.inscripcion.periodoLectivo.nombre}"></td>
+
+                        <td th:text="${#temporals.format(informe.fechaDesde, 'dd/MM/yyyy')}"></td>
+
+                        <td th:text="${#temporals.format(informe.fechaHasta, 'dd/MM/yyyy')}"></td>
+
+                        <td th:text="${#temporals.format(informe.fechaElaboracion, 'dd/MM/yyyy HH:mm')}"></td>
+
+                        <!-- ESTADO -->
+
+                        <td>
+                            <span class="estado"
+                                  th:classappend="${informe.estado.name() == 'BORRADOR' ? ' borrador' :
+                                      informe.estado.name() == 'EN_REVISION' ? ' revision' :
+                                      informe.estado.name() == 'DEVUELTO' ? ' devuelto' :
+                                      informe.estado.name() == 'APROBADO' ? ' aprobado' :
+                                      informe.estado.name() == 'ENTREGADO' ? ' entregado' :
+                                      ' anulado'}"
+                                  th:text="${informe.estado}">
+                            </span>
+                        </td>
+
+                        <!-- ACCIONES -->
+
+                        <td class="acciones">
+
+                            <!-- BORRADOR -->
+
+                            <form th:if="${informe.estado.name() == 'BORRADOR'}"
+                                  th:action="@{/informes-pedagogicos/profesor/enviar-revision}"
+                                  method="post"
+                                  class="formulario-accion">
+
+                                <input type="hidden"
+                                       name="informeId"
+                                       th:value="${informe.id}">
+
+                                <button type="submit"
+                                        class="boton boton-revision">
+                                    Enviar a revisión
+                                </button>
+
+                            </form>
+
+                            <!-- EN REVISIÓN -->
+
+                            <span th:if="${informe.estado.name() == 'EN_REVISION'}">
+                                Pendiente de revisión por el Directivo.
+                            </span>
+
+                            <!-- DEVUELTO -->
+
+                            <div th:if="${informe.estado.name() == 'DEVUELTO'}">
+
+                                <p>
+                                    <strong>El informe fue devuelto para corrección.</strong>
+                                </p>
+
+                                <a class="boton boton-corregir"
+                                   th:href="@{/informes-pedagogicos/profesor/editar(informeId=${informe.id})}">
+                                    Corregir informe
+                                </a>
+
+                                <form th:action="@{/informes-pedagogicos/profesor/reenviar-revision}"
+                                      method="post"
+                                      class="formulario-accion">
+
+                                    <input type="hidden"
+                                           name="informeId"
+                                           th:value="${informe.id}">
+
+                                    <button type="submit"
+                                            class="boton boton-revision">
+                                        Reenviar a revisión
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                            <!-- APROBADO -->
+
+                            <span th:if="${informe.estado.name() == 'APROBADO'}">
+                                Informe aprobado por el Directivo.
+                            </span>
+
+                            <!-- ENTREGADO -->
+
+                            <span th:if="${informe.estado.name() == 'ENTREGADO'}">
+                                Informe entregado.
+                            </span>
+
+                            <!-- ANULADO -->
+
+                            <span th:if="${informe.estado.name() == 'ANULADO'}">
+                                Informe anulado.
+                            </span>
+
+                            <!-- HISTORIAL -->
+
+                            <a class="boton"
+                               th:href="@{/informes-pedagogicos/profesor/historial(informeId=${informe.id})}">
+                                Ver historial
+                            </a>
+
+                            <!-- ANTECEDENTES -->
+
+                            <a class="boton"
+                               th:href="@{/informes-pedagogicos/profesor/antecedentes(informeId=${informe.id})}">
+                                Ver antecedentes
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+</body>
+</html>
+

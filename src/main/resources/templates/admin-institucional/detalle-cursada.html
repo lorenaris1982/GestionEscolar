@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de cursada</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Detalle de cursada</h1>
+
+    <div class="acciones">
+        <a th:href="@{/admin-institucional/cursadas}">
+            Volver al listado
+        </a>
+        <a th:href="@{/admin-institucional}">
+            Volver al panel
+        </a>
+    </div>
+
+    <section>
+        <h2>Datos del alumno</h2>
+
+        <p>
+            <strong>Nombre:</strong>
+            <span th:text="${cursada.inscripcion.alumno.perfilUsuario.identidadUsuario.apellido
+    + ', ' +
+    cursada.inscripcion.alumno.perfilUsuario.identidadUsuario.nombre}"></span>
+        </p>
+
+        <p>
+            <strong>Legajo:</strong>
+            <span th:text="${cursada.inscripcion.alumno.numeroLegajo}"></span>
+        </p>
+    </section>
+
+    <hr>
+
+    <section>
+        <h2>Datos académicos</h2>
+
+        <p>
+            <strong>Oferta educativa:</strong>
+            <span th:text="${cursada.inscripcion.ofertaEducativa.nivelEducativo}"></span>
+        </p>
+
+        <p>
+            <strong>Plan de estudio:</strong>
+            <span th:text="${cursada.materiaPlanEstudio.planEstudio.nombre}"></span>
+        </p>
+
+        <p>
+            <strong>Materia:</strong>
+            <span th:text="${cursada.materiaPlanEstudio.materia.nombre}"></span>
+        </p>
+
+        <p>
+            <strong>Grupo académico:</strong>
+            <span th:text="${cursada.grupoAcademico.nombre}"></span>
+        </p>
+
+        <p>
+            <strong>Período lectivo:</strong>
+            <span th:text="${cursada.periodoLectivo.nombre}"></span>
+        </p>
+    </section>
+
+    <hr>
+
+    <section>
+        <h2>Datos de la cursada</h2>
+
+        <p>
+            <strong>Fecha de inicio:</strong>
+            <span th:text="${#temporals.format(cursada.fechaInicio, 'dd/MM/yyyy')}"></span>
+        </p>
+
+        <p>
+            <strong>Fecha de finalización:</strong>
+            <span th:if="${cursada.fechaFin != null}"
+                  th:text="${#temporals.format(cursada.fechaFin, 'dd/MM/yyyy')}"></span>
+            <span th:if="${cursada.fechaFin == null}">
+                Sin fecha de finalización
+            </span>
+        </p>
+
+        <p>
+            <strong>Estado:</strong>
+            <span th:text="${cursada.estado}"></span>
+        </p>
+    </section>
+
+</div>
+
+</body>
+</html>

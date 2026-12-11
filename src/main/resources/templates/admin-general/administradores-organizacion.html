@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administradores de Organización | Gestión Escolar</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px 16px;
+            background: #f3f5f9;
+            font-family: Arial, sans-serif;
+            color: #263445;
+        }
+
+        .contenedor {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .panel {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #24476b;
+        }
+
+        .descripcion {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button, .volver {
+            display: inline-block;
+            margin-top: 24px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            background: #24476b;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .mensaje {
+            padding: 12px;
+            background: #e8f5e9;
+            color: #246b35;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .nota {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+<main class="contenedor">
+    <section class="panel">
+
+        <h1>Administradores de Organización</h1>
+
+        <p class="descripcion">
+            Desde esta sección podés registrar una persona y asignarle
+            el perfil de Administrador de Organización.
+        </p>
+
+        <div class="mensaje"
+             th:if="${mensaje}"
+             th:text="${mensaje}">
+        </div>
+
+        <form th:action="@{/admin-general/administradores-organizacion/registrar}"
+              method="post">
+
+            <label for="nombre">Nombre</label>
+            <input type="text" id="nombre" name="nombre" required>
+
+            <label for="apellido">Apellido</label>
+            <input type="text" id="apellido" name="apellido" required>
+
+            <label for="dni">DNI</label>
+            <input type="text" id="dni" name="dni" required>
+
+            <label for="contrasena">Contraseña inicial</label>
+            <input type="password" id="contrasena"
+                   name="contrasena" required minlength="8">
+
+            <label for="organizacionId">Organización</label>
+            <select id="organizacionId" name="organizacionId" required>
+                <option value="">Seleccionar organización</option>
+                <option th:each="organizacion : ${organizaciones}"
+                        th:value="${organizacion.id}"
+                        th:text="${organizacion.nombre}">
+                </option>
+            </select>
+
+            <button type="submit">Registrar administrador</button>
+        </form>
+
+        <p class="nota">
+            La persona tendrá una identidad única y recibirá el perfil
+            ADMINISTRADOR_ORGANIZACION dentro de la organización seleccionada.
+        </p>
+
+        <a class="volver" th:href="@{/admin-general}">
+            Volver al panel principal
+        </a>
+
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar materia</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Registrar materia</h1>
+                <p th:text="${nombreInstitucion}">
+                    Administración Institucional
+                </p>
+            </div>
+        </header>
+
+        <section class="contenido-principal">
+
+            <div class="acciones-superiores">
+                <a th:href="@{/admin-institucional}"
+                   class="btn-volver">
+                    Volver al menú principal
+                </a>
+            </div>
+
+            <div class="modulo-card">
+
+                <h2>Datos de la materia</h2>
+
+                <p class="texto-ayuda">
+                    Completá los datos para registrar una nueva materia
+                    en la institución.
+                </p>
+
+                <div th:if="${mensajeError}"
+                     class="mensaje-error">
+                    <p th:text="${mensajeError}"></p>
+                </div>
+
+                <form th:action="@{/admin-institucional/materias/registrar}"
+                      method="post">
+
+                    <div class="campo-formulario">
+                        <label for="codigo">Código:</label>
+
+                        <input type="text"
+                               id="codigo"
+                               name="codigo"
+                               maxlength="50"
+                               placeholder="Ejemplo: MAT-001">
+                    </div>
+
+                    <div class="campo-formulario">
+                        <label for="nombre">Nombre de la materia:</label>
+
+                        <input type="text"
+                               id="nombre"
+                               name="nombre"
+                               maxlength="150"
+                               required
+                               placeholder="Ejemplo: Matemática">
+                    </div>
+
+                    <div class="acciones-superiores">
+
+                        <button type="submit" class="btn-principal">
+                            Registrar materia
+                        </button>
+
+                        <a th:href="@{/admin-institucional/materias}"
+                           class="btn-secundario">
+                            Cancelar
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
+

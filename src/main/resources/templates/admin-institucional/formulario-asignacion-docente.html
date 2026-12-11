@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Nueva asignación docente | Gestión Escolar</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px 20px;
+            background: #f3f5f9;
+            font-family: Arial, sans-serif;
+            color: #263445;
+        }
+
+        .contenedor {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .panel {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,.05);
+        }
+
+        h1 {
+            color: #24476b;
+        }
+
+        .institucion {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #eef2ff;
+            border-radius: 7px;
+        }
+
+        .grupo {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input, select {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccd4df;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #24476b;
+        }
+
+        .ayuda {
+            color: #68788a;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .mensaje-error {
+            padding: 12px;
+            margin-bottom: 20px;
+            color: #842029;
+            background: #f8d7da;
+            border-radius: 6px;
+        }
+
+        .botones {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        button, .volver {
+            display: inline-block;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .guardar {
+            color: white;
+            background: #24476b;
+        }
+
+        .volver {
+            color: #24476b;
+            background: #e5eaf0;
+        }
+
+        @media(max-width:600px) {
+            .panel {
+                padding: 20px;
+            }
+
+            .botones {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <section class="panel">
+
+        <h1>Nueva asignación docente</h1>
+
+        <p class="institucion">
+            Institución:
+            <strong th:text="${nombreInstitucion}"></strong>
+        </p>
+
+        <div th:if="${mensajeError}"
+             class="mensaje-error"
+             th:text="${mensajeError}">
+        </div>
+
+        <form th:action="@{/admin-institucional/asignaciones-docentes/registrar}"
+              method="post">
+
+            <div class="grupo">
+
+                <label for="profesorId">Profesor *</label>
+
+                <select id="profesorId"
+                        name="profesorId"
+                        required>
+
+                    <option value="">Seleccioná un profesor</option>
+
+                    <option th:each="profesor : ${profesores}"
+                            th:value="${profesor.id}"
+                            th:text="${profesor.perfilUsuario.identidadUsuario.apellido
+                                + ', ' +
+                                profesor.perfilUsuario.identidadUsuario.nombre}">
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="grupo">
+
+                <label for="materiaPlanEstudioId">
+                    Materia del plan de estudios *
+                </label>
+
+                <select id="materiaPlanEstudioId"
+                        name="materiaPlanEstudioId"
+                        required>
+
+                    <option value="">Seleccioná una materia</option>
+
+                    <option th:each="mp : ${materiasPlan}"
+                            th:value="${mp.id}"
+                            th:text="${mp.materia.nombre
+                                + ' - Plan: '
+                                + mp.planEstudio.nombre
+                                + ' - '
+                                + mp.planEstudio.ofertaEducativa.nivelEducativo}">
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="grupo">
+
+                <label for="grupoAcademicoId">
+                    Grupo académico *
+                </label>
+
+                <select id="grupoAcademicoId"
+                        name="grupoAcademicoId"
+                        required>
+
+                    <option value="">Seleccioná un grupo</option>
+
+                    <option th:each="grupo : ${grupos}"
+                            th:value="${grupo.id}"
+                            th:text="${grupo.nombre
+                                + ' - '
+                                + grupo.ofertaEducativa.nivelEducativo}">
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="grupo">
+
+                <label for="periodoLectivoId">
+                    Período lectivo *
+                </label>
+
+                <select id="periodoLectivoId"
+                        name="periodoLectivoId"
+                        required>
+
+                    <option value="">Seleccioná un período</option>
+
+                    <option th:each="periodo : ${periodos}"
+                            th:value="${periodo.id}"
+                            th:text="${periodo.nombre
+                                + ' - '
+                                + periodo.ofertaEducativa.nivelEducativo
+                                + ' ('
+                                + periodo.estado
+                                + ')'}">
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="grupo">
+
+                <label for="fechaInicio">Fecha de inicio *</label>
+
+                <input type="date"
+                       id="fechaInicio"
+                       name="fechaInicio"
+                       th:value="${hoy}"
+                       required>
+
+                <p class="ayuda">
+                    La fecha debe encontrarse dentro del período lectivo
+                    y de la vigencia del plan de estudios.
+                </p>
+
+            </div>
+
+            <div class="botones">
+
+                <button type="submit" class="guardar">
+                    Registrar asignación
+                </button>
+
+                <a class="volver"
+                   th:href="@{/admin-institucional/asignaciones-docentes}">
+                    Volver
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+</body>
+</html>

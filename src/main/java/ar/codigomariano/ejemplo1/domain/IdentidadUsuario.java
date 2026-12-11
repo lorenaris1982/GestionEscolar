@@ -7,22 +7,12 @@ import java.util.List;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "identidad_usuario")
-public class IdentidadUsuario {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @Column(nullable = false, unique = true, length = 20)
-    private String dni;
+public class IdentidadUsuario extends Usuario {
 
     @Column(nullable = false)
     private String contrasena;
@@ -35,19 +25,22 @@ public class IdentidadUsuario {
     private List<PerfilUsuario> perfiles = new ArrayList<>();
 
     protected IdentidadUsuario() {
+        super();
     }
 
     public IdentidadUsuario(String dni, String contrasena) {
-        this.dni = dni;
+        super(null, null, dni);
         this.contrasena = contrasena;
     }
+    
+    public IdentidadUsuario(
+            String nombre,
+            String apellido,
+            String dni,
+            String contrasena) {
 
-    public Long getId() {
-        return id;
-    }
-
-    public String getDni() {
-        return dni;
+        super(nombre, apellido, dni);
+        this.contrasena = contrasena;
     }
 
     public String getContrasena() {
@@ -59,10 +52,16 @@ public class IdentidadUsuario {
     }
 
     public List<PerfilUsuario> getPerfiles() {
-        return perfiles;
+        return java.util.Collections.unmodifiableList(perfiles);
     }
 
     public void agregarPerfil(PerfilUsuario perfil) {
+
+        if (perfil == null) {
+            throw new IllegalArgumentException(
+                    "El perfil no puede ser null."
+            );
+        }
 
         boolean existe = perfiles.stream()
                 .anyMatch(p ->
@@ -113,7 +112,12 @@ public class IdentidadUsuario {
 
     public void quitarPerfil(PerfilUsuario perfil) {
 
+        if (perfil == null) {
+            return;
+        }
+
         perfiles.remove(perfil);
         perfil.setIdentidadUsuario(null);
     }
 }
+

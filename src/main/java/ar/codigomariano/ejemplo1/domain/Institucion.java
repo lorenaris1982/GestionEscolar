@@ -17,6 +17,10 @@ public class Institucion {
     @Column(length = 50)
     private String codigoInstitucional;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
+    private TipoGestionInstitucion tipoGestion;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "organizacion_id", nullable = false)
     private Organizacion organizacion;
@@ -27,9 +31,14 @@ public class Institucion {
     protected Institucion() {
     }
 
-    public Institucion(String nombre, Organizacion organizacion) {
+    public Institucion(
+            String nombre,
+            Organizacion organizacion,
+            TipoGestionInstitucion tipoGestion) {
+
         this.nombre = nombre;
         this.organizacion = organizacion;
+        this.tipoGestion = tipoGestion;
     }
 
     public Long getId() {
@@ -50,6 +59,14 @@ public class Institucion {
 
     public void setCodigoInstitucional(String codigoInstitucional) {
         this.codigoInstitucional = codigoInstitucional;
+    }
+
+    public TipoGestionInstitucion getTipoGestion() {
+        return tipoGestion;
+    }
+
+    public void setTipoGestion(TipoGestionInstitucion tipoGestion) {
+        this.tipoGestion = tipoGestion;
     }
 
     public Organizacion getOrganizacion() {

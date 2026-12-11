@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Editar materia | Gestión Escolar</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Editar materia</h1>
+                <p>Modificación de los datos de la materia</p>
+            </div>
+
+            <a th:href="@{/admin-institucional}"
+               class="btn-volver">
+                Menú principal
+            </a>
+        </header>
+
+        <section class="contenido-principal">
+
+            <div class="modulo-card">
+
+                <p>
+                    <strong>Institución:</strong>
+                    <span th:text="${nombreInstitucion}"></span>
+                </p>
+
+                <div th:if="${mensajeError}"
+                     class="mensaje-error">
+                    <p th:text="${mensajeError}"></p>
+                </div>
+
+                <h2>Datos de la materia</h2>
+
+                <form th:action="@{/admin-institucional/materias/{id}/editar(id=${materia.id})}"
+                      method="post">
+
+                    <div class="campo-formulario">
+
+                        <label for="codigo">Código:</label>
+
+                        <input type="text"
+                               id="codigo"
+                               name="codigo"
+                               maxlength="50"
+                               th:value="${materia.codigo}">
+
+                    </div>
+
+                    <div class="campo-formulario">
+
+                        <label for="nombre">Nombre de la materia:</label>
+
+                        <input type="text"
+                               id="nombre"
+                               name="nombre"
+                               maxlength="150"
+                               required
+                               th:value="${materia.nombre}">
+
+                    </div>
+
+                    <div class="acciones-superiores">
+
+                        <button type="submit"
+                                class="btn-principal">
+                            Guardar cambios
+                        </button>
+
+                        <a th:href="@{/admin-institucional/materias}"
+                           class="btn-secundario">
+                            Cancelar
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

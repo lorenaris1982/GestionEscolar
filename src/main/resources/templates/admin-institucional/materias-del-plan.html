@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Materias del plan de estudios</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Materias del plan de estudios</h1>
+                <p>Administración de la estructura curricular</p>
+            </div>
+
+            <a th:href="@{/admin-institucional}"
+               class="btn-volver">
+                Menú principal
+            </a>
+        </header>
+
+        <section class="contenido-principal">
+
+            <div class="modulo-card">
+
+                <h2 th:text="${plan.nombre}"></h2>
+
+                <div class="datos-plan">
+                    <p>
+                        <strong>Oferta educativa:</strong>
+                        <span th:text="${plan.ofertaEducativa.nivelEducativo}"></span>
+                    </p>
+
+                    <p>
+                        <strong>Estado:</strong>
+                        <span th:text="${plan.estado}"></span>
+                    </p>
+                </div>
+
+                <div th:if="${mensajeExito}"
+                     class="mensaje-exito">
+                    <p th:text="${mensajeExito}"></p>
+                </div>
+
+                <div th:if="${mensajeError}"
+                     class="mensaje-error">
+                    <p th:text="${mensajeError}"></p>
+                </div>
+
+                <div class="acciones-superiores">
+
+                    <a th:href="@{/admin-institucional/planes-estudio/materias}"
+                       class="btn-secundario">
+                        Volver a los planes
+                    </a>
+
+                    <a th:if="${plan.estado.name() == 'BORRADOR'}"
+                       th:href="@{/admin-institucional/planes-estudio/{id}/materias/nueva(id=${plan.id})}"
+                       class="btn-principal">
+                        Incorporar materia
+                    </a>
+
+                </div>
+
+                <div class="tabla-contenedor">
+
+                    <table class="tabla-datos">
+
+                        <thead>
+                            <tr>
+                                <th>Materia</th>
+                                <th>Ubicación curricular</th>
+                                <th>Carga horaria semanal</th>
+                                <th>Obligatoria</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="asociacion : ${asociaciones}">
+
+                                <td th:text="${asociacion.materia.nombre}"></td>
+
+                                <td>
+                                    <form th:if="${plan.estado.name() == 'BORRADOR'}"
+                                          th:action="@{/admin-institucional/planes-estudio/materias/{id}/editar(id=${asociacion.id})}"
+                                          method="post">
+
+                                        <input type="hidden"
+                                               name="planId"
+                                               th:value="${plan.id}">
+
+                                        <input type="text"
+                                               name="ubicacionCurricular"
+                                               maxlength="100"
+                                               th:value="${asociacion.ubicacionCurricular}">
+
+                                        <input type="number"
+                                               name="cargaHorariaSemanal"
+                                               min="1"
+                                               th:value="${asociacion.cargaHorariaSemanal}">
+
+                                        <label>
+                                            <input type="checkbox"
+                                                   name="obligatoria"
+                                                   value="true"
+                                                   th:checked="${asociacion.obligatoria}">
+                                            Obligatoria
+                                        </label>
+
+                                        <button type="submit">
+                                            Guardar cambios
+                                        </button>
+                                    </form>
+
+                                    <span th:if="${plan.estado.name() != 'BORRADOR'}"
+                                          th:text="${asociacion.ubicacionCurricular ?: '-'}">
+                                    </span>
+                                </td>
+
+                                <td th:text="${asociacion.cargaHorariaSemanal != null ? asociacion.cargaHorariaSemanal : '-'}"></td>
+
+                                <td th:text="${asociacion.obligatoria ? 'Sí' : 'No'}"></td>
+
+                                <td>
+                                    <span th:if="${asociacion.activa}">Activa</span>
+                                    <span th:unless="${asociacion.activa}">Inactiva</span>
+                                </td>
+
+                                <td>
+
+                                    <form th:if="${plan.estado.name() == 'BORRADOR' && asociacion.activa}"
+                                          th:action="@{/admin-institucional/planes-estudio/materias/{id}/desactivar(id=${asociacion.id})}"
+                                          method="post">
+
+                                        <input type="hidden"
+                                               name="planId"
+                                               th:value="${plan.id}">
+
+                                        <button type="submit">
+                                            Desactivar
+                                        </button>
+                                    </form>
+
+                                    <form th:if="${plan.estado.name() == 'BORRADOR' && !asociacion.activa}"
+                                          th:action="@{/admin-institucional/planes-estudio/materias/{id}/reactivar(id=${asociacion.id})}"
+                                          method="post">
+
+                                        <input type="hidden"
+                                               name="planId"
+                                               th:value="${plan.id}">
+
+                                        <button type="submit">
+                                            Reactivar
+                                        </button>
+                                    </form>
+
+                                </td>
+
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(asociaciones)}">
+                                <td colspan="6">
+                                    Este plan todavía no tiene materias asociadas.
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
+

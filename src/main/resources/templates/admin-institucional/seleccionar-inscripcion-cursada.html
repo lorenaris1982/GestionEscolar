@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seleccionar inscripción</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+
+<div class="container">
+    <h1>Registrar cursada</h1>
+
+    <p>Seleccioná la inscripción del alumno para continuar.</p>
+
+    <div class="acciones">
+        <a th:href="@{/admin-institucional/cursadas}">Volver a cursadas</a>
+        <a th:href="@{/admin-institucional}">Volver al panel</a>
+    </div>
+
+    <div th:if="${error != null}" class="alert alert-danger"
+         th:text="${error}"></div>
+
+    <div th:if="${inscripciones == null or #lists.isEmpty(inscripciones)}">
+        <p>No hay inscripciones activas disponibles para registrar cursadas.</p>
+    </div>
+
+    <div th:unless="${inscripciones == null or #lists.isEmpty(inscripciones)}"
+         class="table-responsive">
+
+        <table>
+            <thead>
+            <tr>
+                <th>Alumno</th>
+                <th>Legajo</th>
+                <th>Oferta educativa</th>
+                <th>Plan de estudio</th>
+                <th>Período lectivo</th>
+                <th>Fecha de ingreso</th>
+                <th>Acción</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="inscripcion : ${inscripciones}">
+                <td th:text="${inscripcion.alumno.perfilUsuario.identidadUsuario.apellido
+    + ', ' +
+    inscripcion.alumno.perfilUsuario.identidadUsuario.nombre}">
+                    Alumno, Nombre
+                </td>
+
+                <td th:text="${inscripcion.alumno.numeroLegajo}">
+                    Legajo
+                </td>
+
+                <td th:text="${inscripcion.ofertaEducativa.nivelEducativo}">
+                    Oferta educativa
+                </td>
+
+                <td>
+                    <span th:if="${inscripcion.planEstudio != null}"
+                          th:text="${inscripcion.planEstudio.nombre}"></span>
+                    <span th:if="${inscripcion.planEstudio == null}">
+                        Sin plan asignado
+                    </span>
+                </td>
+
+                <td th:text="${inscripcion.periodoLectivo.nombre}">
+                    Período
+                </td>
+
+                <td>
+                    <span th:if="${inscripcion.fechaIngreso != null}"
+                          th:text="${#temporals.format(inscripcion.fechaIngreso, 'dd/MM/yyyy')}"></span>
+                    <span th:if="${inscripcion.fechaIngreso == null}">No definida</span>
+                </td>
+
+                <td>
+                    <a th:href="@{/admin-institucional/cursadas/nueva/{id}(id=${inscripcion.id})}">
+                        Seleccionar
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>

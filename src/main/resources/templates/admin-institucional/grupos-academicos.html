@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gestión de Grupos Académicos</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Gestión de Grupos Académicos</h1>
+                <p>Administración de cursos y divisiones de la institución</p>
+            </div>
+
+            <a th:href="@{/admin-institucional}"
+               class="btn-volver">
+                Menú principal
+            </a>
+        </header>
+
+        <section class="contenido-principal">
+
+            <div class="modulo-card">
+
+                <h2 th:text="${nombreInstitucion}"></h2>
+
+                <div th:if="${mensajeExito}"
+                     class="mensaje-exito"
+                     th:text="${mensajeExito}">
+                </div>
+
+                <div th:if="${mensajeError}"
+                     class="mensaje-error"
+                     th:text="${mensajeError}">
+                </div>
+
+                <h2>Consultar grupos por oferta educativa</h2>
+
+                <form method="get"
+                      th:action="@{/admin-institucional/grupos-academicos}"
+                      class="formulario-filtro">
+
+                    <div class="campo-formulario">
+
+                        <label for="ofertaId">
+                            Oferta educativa:
+                        </label>
+
+                        <select id="ofertaId"
+                                name="ofertaId"
+                                required>
+
+                            <option value="">
+                                Seleccionar oferta
+                            </option>
+
+                            <option th:each="oferta : ${ofertas}"
+                                    th:value="${oferta.id}"
+                                    th:text="${oferta.nivelEducativo}
+                                        + ' - '
+                                        + (oferta.sede != null
+                                            ? oferta.sede.nombre
+                                            : 'Institucional')"
+                                    th:selected="${ofertaSeleccionada != null
+                                        and ofertaSeleccionada.equals(oferta.id)}">
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <button type="submit" class="btn-principal">
+                        Consultar grupos
+                    </button>
+
+                </form>
+
+                <div th:if="${ofertaSeleccionada != null}"
+                     class="acciones-superiores">
+
+                    <a th:href="@{/admin-institucional/grupos-academicos/registrar}"
+                       class="btn-principal">
+                        Registrar grupo principal
+                    </a>
+
+                </div>
+
+                <h2>Grupos registrados</h2>
+
+                <div th:if="${ofertaSeleccionada == null}"
+                     class="mensaje-informativo">
+                    Seleccioná una oferta educativa para consultar sus grupos.
+                </div>
+
+                <div th:if="${ofertaSeleccionada != null and #lists.isEmpty(grupos)}"
+                     class="mensaje-informativo">
+                    No hay grupos registrados para esta oferta educativa.
+                </div>
+
+                <div class="tabla-contenedor"
+                     th:if="${!#lists.isEmpty(grupos)}">
+
+                    <table class="tabla-datos">
+
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Código</th>
+                                <th>Tipo</th>
+                                <th>Turno</th>
+                                <th>Sede</th>
+                                <th>Grupo padre</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="grupo : ${grupos}">
+
+                                <td th:text="${grupo.nombre}"></td>
+
+                                <td th:text="${grupo.codigo != null
+                                    ? grupo.codigo : '-'}"></td>
+
+                                <td th:text="${grupo.tipo}"></td>
+
+                                <td th:text="${grupo.turno != null
+                                    ? grupo.turno : '-'}"></td>
+
+                                <td th:text="${grupo.sede != null
+                                    ? grupo.sede.nombre : 'Institucional'}"></td>
+
+                                <td th:text="${grupo.grupoPadre != null
+                                    ? grupo.grupoPadre.nombre : '-'}"></td>
+
+                                <td>
+                                    <span th:if="${grupo.activo}"
+                                          class="estado-activo">
+                                        Activo
+                                    </span>
+
+                                    <span th:unless="${grupo.activo}"
+                                          class="estado-inactivo">
+                                        Inactivo
+                                    </span>
+                                </td>
+
+                                <td class="acciones-tabla">
+
+                                    <a th:href="@{/admin-institucional/grupos-academicos/{id}/editar(id=${grupo.id})}"
+                                       class="btn-secundario">
+                                        Editar
+                                    </a>
+
+                                    <a th:if="${grupo.grupoPadre == null and grupo.activo}"
+                                       th:href="@{/admin-institucional/grupos-academicos/registrar-subgrupo/{id}(id=${grupo.id})}"
+                                       class="btn-secundario">
+                                        Agregar división
+                                    </a>
+
+                                    <form th:if="${grupo.activo}"
+                                          th:action="@{/admin-institucional/grupos-academicos/{id}/desactivar(id=${grupo.id})}"
+                                          method="post">
+
+                                        <input type="hidden"
+                                               th:name="${_csrf.parameterName}"
+                                               th:value="${_csrf.token}">
+
+                                        <button type="submit"
+                                                class="btn-secundario">
+                                            Desactivar
+                                        </button>
+
+                                    </form>
+
+                                    <form th:if="${!grupo.activo}"
+                                          th:action="@{/admin-institucional/grupos-academicos/{id}/reactivar(id=${grupo.id})}"
+                                          method="post">
+
+                                        <input type="hidden"
+                                               th:name="${_csrf.parameterName}"
+                                               th:value="${_csrf.token}">
+
+                                        <button type="submit"
+                                                class="btn-secundario">
+                                            Reactivar
+                                        </button>
+
+                                    </form>
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

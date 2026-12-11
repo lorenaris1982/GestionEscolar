@@ -1,0 +1,338 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial de auditoría | Gestión Escolar</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263445;
+        }
+
+        .contenedor {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+            color: #183153;
+        }
+
+        .subtitulo {
+            color: #68778a;
+        }
+
+        .tarjeta {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .filtros {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 16px;
+            align-items: end;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #d5dce5;
+            border-radius: 6px;
+            background: white;
+        }
+
+        button, .boton {
+            display: inline-block;
+            padding: 11px 17px;
+            border: none;
+            border-radius: 6px;
+            background: #245a91;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .boton-secundario {
+            background: #68778a;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1050px;
+        }
+
+        th, td {
+            padding: 13px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e8edf2;
+            font-size: 13px;
+        }
+
+        th {
+            background: #edf2f7;
+            color: #34465b;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .accion {
+            font-weight: bold;
+        }
+
+        .mensaje-vacio {
+            padding: 30px;
+            text-align: center;
+            color: #68778a;
+        }
+
+        .error {
+            padding: 13px;
+            margin-bottom: 18px;
+            background: #fff0f0;
+            color: #a32626;
+            border-radius: 6px;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .tarjeta {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <header class="encabezado">
+        <div>
+            <h1>Historial de auditoría</h1>
+
+            <div class="subtitulo">
+                Institución:
+                <strong th:text="${nombreInstitucion}"></strong>
+            </div>
+        </div>
+
+        <a th:href="@{/admin-institucional}"
+           class="boton boton-secundario">
+            Volver al panel
+        </a>
+    </header>
+
+    <section class="tarjeta">
+
+        <h2>Buscar movimientos</h2>
+
+        <form method="get"
+              th:action="@{/admin-institucional/historial}">
+
+            <div class="filtros">
+
+                <div>
+                    <label for="busqueda">Usuario, apellido o DNI</label>
+                    <input type="text"
+                           id="busqueda"
+                           name="busqueda"
+                           placeholder="Ingresar nombre o DNI"
+                           th:value="${busqueda}">
+                </div>
+                
+ 
+
+                <div>
+                    <label for="rol">Rol afectado</label>
+                    <select id="rol" name="rol">
+                        <option value="">Todos los roles</option>
+                        <option value="ADMINISTRADOR_INSTITUCIONAL"
+                                th:selected="${rolSeleccionado == 'ADMINISTRADOR_INSTITUCIONAL'}">
+                            Administrador Institucional
+                        </option>
+                        <option value="DIRECTIVO"
+                                th:selected="${rolSeleccionado == 'DIRECTIVO'}">
+                            Directivo
+                        </option>
+                        <option value="PRECEPTOR"
+                                th:selected="${rolSeleccionado == 'PRECEPTOR'}">
+                            Preceptor
+                        </option>
+                        <option value="PROFESOR"
+                                th:selected="${rolSeleccionado == 'PROFESOR'}">
+                            Profesor
+                        </option>
+                        <option value="ALUMNO"
+                                th:selected="${rolSeleccionado == 'ALUMNO'}">
+                            Alumno
+                        </option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="accion">Tipo de movimiento</label>
+                    <select id="accion" name="accion">
+                        <option value="">Todas las acciones</option>
+                        <option value="CREACION"
+                                th:selected="${accionSeleccionada == 'CREACION'}">
+                            Creación
+                        </option>
+                        <option value="ASIGNACION"
+                                th:selected="${accionSeleccionada == 'ASIGNACION'}">
+                            Asignación
+                        </option>
+                        <option value="DESACTIVACION"
+                                th:selected="${accionSeleccionada == 'DESACTIVACION'}">
+                            Desactivación
+                        </option>
+                        <option value="REACTIVACION"
+                                th:selected="${accionSeleccionada == 'REACTIVACION'}">
+                            Reactivación
+                        </option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="fechaDesde">Desde</label>
+                    <input type="date"
+                           id="fechaDesde"
+                           name="fechaDesde"
+                           th:value="${fechaDesde}">
+                </div>
+
+                <div>
+                    <label for="fechaHasta">Hasta</label>
+                    <input type="date"
+                           id="fechaHasta"
+                           name="fechaHasta"
+                           th:value="${fechaHasta}">
+                </div>
+
+                <div class="acciones">
+                    <button type="submit">Buscar</button>
+
+                    <a th:href="@{/admin-institucional/historial}"
+                       class="boton boton-secundario">
+                        Limpiar
+                    </a>
+                </div>
+
+            </div>
+        </form>
+    </section>
+
+    <section class="tarjeta">
+
+        <h2>Movimientos registrados</h2>
+
+        <div th:if="${mensajeError != null}"
+             class="error"
+             th:text="${mensajeError}">
+        </div>
+
+        <div class="tabla-contenedor">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha y hora</th>
+                        <th>Usuario</th>
+                        <th>DNI</th>
+                        <th>Rol</th>
+                        <th>Acción</th>
+                        <th>Perfil ID</th>
+                        <th>Sede</th>
+                        <th>Responsable</th>
+                        <th>DNI responsable</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="movimiento : ${movimientos}">
+
+                        <td th:text="${#temporals.format(movimiento.fechaHora, 'dd/MM/yyyy HH:mm:ss')}"></td>
+
+                        <td th:text="${movimiento.nombreUsuario + ' ' + movimiento.apellidoUsuario}"></td>
+
+                        <td th:text="${movimiento.dniUsuario}"></td>
+
+                        <td th:text="${movimiento.rol}"></td>
+
+                        <td class="accion"
+                            th:text="${movimiento.accion}">
+                        </td>
+
+                        <td th:text="${movimiento.perfilUsuarioId}"></td>
+
+                        <td th:text="${movimiento.nombreSede != null ? movimiento.nombreSede : 'Sin sede'}"></td>
+
+                        <td th:text="${movimiento.responsableRol}"></td>
+
+                        <td th:text="${movimiento.responsableDni}"></td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(movimientos)}">
+                        <td colspan="9" class="mensaje-vacio">
+                            No se encontraron movimientos para los filtros seleccionados.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+</body>
+</html>

@@ -22,7 +22,9 @@ import ar.codigomariano.ejemplo1.domain.Organizacion;
 import ar.codigomariano.ejemplo1.domain.Pais;
 import ar.codigomariano.ejemplo1.domain.PerfilUsuario;
 import ar.codigomariano.ejemplo1.domain.RolUsuario;
+import ar.codigomariano.ejemplo1.domain.TipoGestionInstitucion;
 import ar.codigomariano.repository.IdentidadUsuarioRepository;
+import ar.codigomariano.repository.PerfilUsuarioRepository;
 
 @ExtendWith(MockitoExtension.class)
 class PerfilUsuarioServiceTest {
@@ -30,19 +32,36 @@ class PerfilUsuarioServiceTest {
     @Mock
     private IdentidadUsuarioRepository identidadRepository;
 
+    @Mock
+    private PerfilUsuarioRepository perfilUsuarioRepository;
+
     @InjectMocks
     private PerfilUsuarioService perfilUsuarioService;
 
+    private void configurarGuardadoPerfil() {
+        org.mockito.Mockito.when(
+                perfilUsuarioRepository.save(
+                        org.mockito.ArgumentMatchers.any(PerfilUsuario.class)))
+                .thenAnswer(invocacion -> invocacion.getArgument(0));
+    }
+
     private Institucion crearInstitucion(String nombre) {
         Pais pais = new Pais("Argentina", "ARG");
-        Organizacion organizacion =
-                new Organizacion("Organización " + nombre, "PRIVADA", pais);
 
-        return new Institucion(nombre, organizacion);
+        Organizacion organizacion =
+                new Organizacion("Organización de prueba", pais);
+
+        return new Institucion(
+                nombre,
+                organizacion,
+                TipoGestionInstitucion.PRIVADA
+        );
     }
 
     @Test
     void asignarPerfilCuandoIdentidadExiste() {
+
+        configurarGuardadoPerfil();
 
         IdentidadUsuario identidad =
                 new IdentidadUsuario("30123456", "Clave123");
@@ -52,14 +71,11 @@ class PerfilUsuarioServiceTest {
         when(identidadRepository.findById(1L))
                 .thenReturn(Optional.of(identidad));
 
-        when(identidadRepository.save(identidad))
-                .thenReturn(identidad);
-
         PerfilUsuario resultado =
                 perfilUsuarioService.asignarPerfil(
                         1L,
                         RolUsuario.ALUMNO,
-                        null,
+                        institucion.getOrganizacion(),
                         institucion,
                         null
                 );
@@ -69,11 +85,13 @@ class PerfilUsuarioServiceTest {
         assertEquals(identidad, resultado.getIdentidadUsuario());
         assertEquals(institucion, resultado.getInstitucion());
 
-        verify(identidadRepository).save(identidad);
+        verify(perfilUsuarioRepository).save(resultado);
     }
 
     @Test
     void noAsignarPerfilCuandoIdentidadNoExiste() {
+
+        Institucion institucion = crearInstitucion("Instituto A");
 
         when(identidadRepository.findById(1L))
                 .thenReturn(Optional.empty());
@@ -83,14 +101,14 @@ class PerfilUsuarioServiceTest {
                 () -> perfilUsuarioService.asignarPerfil(
                         1L,
                         RolUsuario.ALUMNO,
-                        null,
-                        crearInstitucion("Instituto A"),
+                        institucion.getOrganizacion(),
+                        institucion,
                         null
                 )
         );
 
-        verify(identidadRepository, never()).save(
-                org.mockito.ArgumentMatchers.any(IdentidadUsuario.class)
+        verify(perfilUsuarioRepository, never()).save(
+                org.mockito.ArgumentMatchers.any(PerfilUsuario.class)
         );
     }
 
@@ -105,7 +123,7 @@ class PerfilUsuarioServiceTest {
         identidad.agregarPerfil(
                 new PerfilUsuario(
                         RolUsuario.ALUMNO,
-                        null,
+                        institucion.getOrganizacion(),
                         institucion,
                         null
                 )
@@ -119,19 +137,21 @@ class PerfilUsuarioServiceTest {
                 () -> perfilUsuarioService.asignarPerfil(
                         1L,
                         RolUsuario.ALUMNO,
-                        null,
+                        institucion.getOrganizacion(),
                         institucion,
                         null
                 )
         );
 
-        verify(identidadRepository, never()).save(
-                org.mockito.ArgumentMatchers.any(IdentidadUsuario.class)
+        verify(perfilUsuarioRepository, never()).save(
+                org.mockito.ArgumentMatchers.any(PerfilUsuario.class)
         );
     }
 
     @Test
     void permitirMismoRolEnInstitucionesDiferentes() {
+
+        configurarGuardadoPerfil();
 
         IdentidadUsuario identidad =
                 new IdentidadUsuario("30123456", "Clave123");
@@ -142,22 +162,27 @@ class PerfilUsuarioServiceTest {
         when(identidadRepository.findById(1L))
                 .thenReturn(Optional.of(identidad));
 
-        when(identidadRepository.save(identidad))
-                .thenReturn(identidad);
-
         perfilUsuarioService.asignarPerfil(
-                1L, RolUsuario.PROFESOR,
-                null, institucionA, null
+                1L,
+                RolUsuario.PROFESOR,
+                institucionA.getOrganizacion(),
+                institucionA,
+                null
         );
 
         perfilUsuarioService.asignarPerfil(
-                1L, RolUsuario.PROFESOR,
-                null, institucionB, null
+                1L,
+                RolUsuario.PROFESOR,
+                institucionB.getOrganizacion(),
+                institucionB,
+                null
         );
 
         assertEquals(2, identidad.getPerfiles().size());
-        verify(identidadRepository, org.mockito.Mockito.times(2))
-                .save(identidad);
+
+        verify(perfilUsuarioRepository,
+                org.mockito.Mockito.times(2))
+                .save(org.mockito.ArgumentMatchers.any(PerfilUsuario.class));
     }
 
     @Test
@@ -168,14 +193,14 @@ class PerfilUsuarioServiceTest {
 
         Institucion institucion = crearInstitucion("Instituto A");
 
-        identidad.agregarPerfil(
-                new PerfilUsuario(
-                        RolUsuario.ALUMNO,
-                        null,
-                        institucion,
-                        null
-                )
+        PerfilUsuario perfil = new PerfilUsuario(
+                RolUsuario.ALUMNO,
+                institucion.getOrganizacion(),
+                institucion,
+                null
         );
+
+        identidad.agregarPerfil(perfil);
 
         when(identidadRepository.findById(1L))
                 .thenReturn(Optional.of(identidad));
@@ -186,12 +211,13 @@ class PerfilUsuarioServiceTest {
         perfilUsuarioService.quitarPerfil(
                 1L,
                 RolUsuario.ALUMNO,
-                null,
+                institucion.getOrganizacion(),
                 institucion,
                 null
         );
 
-        assertEquals(0, identidad.getPerfiles().size());
+        assertEquals(1, identidad.getPerfiles().size());
+        assertEquals(false, perfil.isActivo());
 
         verify(identidadRepository).save(identidad);
     }
@@ -212,7 +238,7 @@ class PerfilUsuarioServiceTest {
                 () -> perfilUsuarioService.quitarPerfil(
                         1L,
                         RolUsuario.ALUMNO,
-                        null,
+                        institucion.getOrganizacion(),
                         institucion,
                         null
                 )
@@ -258,3 +284,4 @@ class PerfilUsuarioServiceTest {
         );
     }
 }
+

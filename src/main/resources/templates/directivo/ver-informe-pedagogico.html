@@ -1,0 +1,308 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Detalle del informe pedagógico</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .contenedor {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        h1, h2 {
+            color: #263b57;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitulo {
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        .bloque {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8f9fb;
+            border-radius: 8px;
+            border: 1px solid #e4e8ee;
+        }
+
+        .bloque h2 {
+            font-size: 19px;
+            margin-top: 0;
+            border-bottom: 1px solid #dce2e9;
+            padding-bottom: 10px;
+        }
+
+        .dato {
+            margin: 10px 0;
+        }
+
+        .dato strong {
+            color: #34495e;
+        }
+
+        .contenido {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.7;
+            color: #444;
+        }
+
+        .estado {
+            display: inline-block;
+            padding: 8px 14px;
+            background: #e5edf7;
+            color: #263b57;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 11px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            background: #315b89;
+            color: white;
+            margin-top: 15px;
+        }
+
+        .boton:hover {
+            background: #24466d;
+        }
+
+        .sin-contenido {
+            color: #999;
+            font-style: italic;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .contenedor {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <h1>Informe pedagógico</h1>
+
+    <p class="subtitulo">
+        Consulta del contenido completo del informe elaborado por el profesor.
+    </p>
+
+    <!-- DATOS GENERALES -->
+
+    <section class="bloque">
+
+        <h2>Datos generales</h2>
+
+        <p class="dato">
+            <strong>Título:</strong>
+            <span th:text="${informe.titulo}"></span>
+        </p>
+
+        <p class="dato">
+            <strong>Estado:</strong>
+            <span class="estado" th:text="${informe.estado}"></span>
+        </p>
+
+        <p class="dato">
+            <strong>Fecha de elaboración:</strong>
+            <span th:text="${#temporals.format(informe.fechaElaboracion, 'dd/MM/yyyy HH:mm')}"></span>
+        </p>
+
+        <p class="dato">
+            <strong>Período del informe:</strong>
+            <span th:text="${#temporals.format(informe.fechaDesde, 'dd/MM/yyyy')}"></span>
+            al
+            <span th:text="${#temporals.format(informe.fechaHasta, 'dd/MM/yyyy')}"></span>
+        </p>
+
+    </section>
+
+    <!-- DATOS DEL ALUMNO -->
+
+    <section class="bloque">
+
+        <h2>Datos del alumno</h2>
+
+        <p class="dato">
+            <strong>Nombre:</strong>
+            <span th:text="|${informe.inscripcion.alumno.identidadUsuario.nombre} ${informe.inscripcion.alumno.identidadUsuario.apellido}|"></span>
+        </p>
+
+        <p class="dato">
+            <strong>DNI:</strong>
+            <span th:text="${informe.inscripcion.alumno.identidadUsuario.dni}"></span>
+        </p>
+
+        <p class="dato">
+            <strong>Legajo:</strong>
+            <span th:text="${informe.inscripcion.alumno.numeroLegajo}"></span>
+        </p>
+
+        <p class="dato">
+            <strong>Curso:</strong>
+            <span th:text="${informe.inscripcion.alumno.curso}"></span>
+        </p>
+
+        <p class="dato">
+            <strong>División:</strong>
+            <span th:text="${informe.inscripcion.alumno.division}"></span>
+        </p>
+
+        <p class="dato">
+            <strong>Turno:</strong>
+            <span th:text="${informe.inscripcion.alumno.turno}"></span>
+        </p>
+
+        <p class="dato">
+            <strong>Período lectivo:</strong>
+            <span th:text="${informe.inscripcion.periodoLectivo.nombre}"></span>
+        </p>
+
+    </section>
+
+    <!-- PROFESOR RESPONSABLE -->
+
+    <section class="bloque">
+
+        <h2>Profesor responsable</h2>
+
+        <p class="dato">
+            <strong>Nombre:</strong>
+            <span th:text="|${informe.perfilUsuario.identidadUsuario.nombre} ${informe.perfilUsuario.identidadUsuario.apellido}|"></span>
+        </p>
+
+    </section>
+
+    <!-- FORTALEZAS -->
+
+    <section class="bloque">
+
+        <h2>Fortalezas del alumno</h2>
+
+        <div class="contenido"
+             th:if="${informe.fortalezas != null and !#strings.isEmpty(informe.fortalezas)}"
+             th:text="${informe.fortalezas}">
+        </div>
+
+        <p class="sin-contenido"
+           th:if="${informe.fortalezas == null or #strings.isEmpty(informe.fortalezas)}">
+            No se registraron fortalezas.
+        </p>
+
+    </section>
+
+    <!-- AVANCES -->
+
+    <section class="bloque">
+
+        <h2>Avances y logros</h2>
+
+        <div class="contenido"
+             th:if="${informe.avances != null and !#strings.isEmpty(informe.avances)}"
+             th:text="${informe.avances}">
+        </div>
+
+        <p class="sin-contenido"
+           th:if="${informe.avances == null or #strings.isEmpty(informe.avances)}">
+            No se registraron avances.
+        </p>
+
+    </section>
+
+    <!-- ACOMPAÑAMIENTO -->
+
+    <section class="bloque">
+
+        <h2>Aspectos que requieren acompañamiento</h2>
+
+        <div class="contenido"
+             th:if="${informe.aspectosAcompanamiento != null and !#strings.isEmpty(informe.aspectosAcompanamiento)}"
+             th:text="${informe.aspectosAcompanamiento}">
+        </div>
+
+        <p class="sin-contenido"
+           th:if="${informe.aspectosAcompanamiento == null or #strings.isEmpty(informe.aspectosAcompanamiento)}">
+            No se registraron aspectos de acompañamiento.
+        </p>
+
+    </section>
+
+    <!-- CONCLUSIONES -->
+
+    <section class="bloque">
+
+        <h2>Conclusiones</h2>
+
+        <div class="contenido"
+             th:if="${informe.conclusiones != null and !#strings.isEmpty(informe.conclusiones)}"
+             th:text="${informe.conclusiones}">
+        </div>
+
+        <p class="sin-contenido"
+           th:if="${informe.conclusiones == null or #strings.isEmpty(informe.conclusiones)}">
+            No se registraron conclusiones.
+        </p>
+
+    </section>
+
+    <!-- RECOMENDACIONES -->
+
+    <section class="bloque">
+
+        <h2>Recomendaciones</h2>
+
+        <div class="contenido"
+             th:if="${informe.recomendaciones != null and !#strings.isEmpty(informe.recomendaciones)}"
+             th:text="${informe.recomendaciones}">
+        </div>
+
+        <p class="sin-contenido"
+           th:if="${informe.recomendaciones == null or #strings.isEmpty(informe.recomendaciones)}">
+            No se registraron recomendaciones.
+        </p>
+
+    </section>
+
+    <!-- VOLVER -->
+
+    <a class="boton"
+       th:href="@{/informes-pedagogicos/directivo}">
+        Volver a informes pedagógicos
+    </a>
+
+</div>
+
+</body>
+</html>

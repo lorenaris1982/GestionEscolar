@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar cursada</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+
+<div class="container">
+    <h1>Registrar cursada</h1>
+
+    <div class="acciones">
+        <a th:href="@{/admin-institucional/cursadas/nueva}">
+            Volver a inscripciones
+        </a>
+        <a th:href="@{/admin-institucional/cursadas}">
+            Volver a cursadas
+        </a>
+    </div>
+
+    <div th:if="${error != null}" class="alert alert-danger"
+         th:text="${error}"></div>
+
+    <section>
+        <h2>Datos de la inscripción</h2>
+
+        <p>
+            <strong>Alumno:</strong>
+            <span th:text="${inscripcion.alumno.identidadUsuario.apellido
+        + ', ' +
+        inscripcion.alumno.identidadUsuario.nombre}"></span>
+        </p>
+
+        <p>
+            <strong>Legajo:</strong>
+            <span th:text="${inscripcion.alumno.numeroLegajo}"></span>
+        </p>
+
+        <p>
+            <strong>Oferta educativa:</strong>
+            <span th:text="${inscripcion.ofertaEducativa.nivelEducativo}"></span>
+        </p>
+
+        <p>
+            <strong>Plan de estudio:</strong>
+            <span th:text="${inscripcion.planEstudio.nombre}"></span>
+        </p>
+
+        <p>
+            <strong>Período lectivo:</strong>
+            <span th:text="${inscripcion.periodoLectivo.nombre}"></span>
+        </p>
+    </section>
+
+    <hr>
+
+    <form th:action="@{/admin-institucional/cursadas/registrar}"
+          method="post">
+
+        <input type="hidden" name="inscripcionId"
+               th:value="${inscripcion.id}">
+
+        <div class="form-group">
+            <label for="materiaPlanEstudioId">Materia</label>
+
+            <select id="materiaPlanEstudioId"
+                    name="materiaPlanEstudioId"
+                    required>
+
+                <option value="">Seleccionar materia</option>
+
+                <option th:each="materiaPlan : ${materias}"
+                        th:value="${materiaPlan.id}"
+                        th:text="${materiaPlan.materia.nombre}">
+                </option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="grupoAcademicoId">Grupo académico</label>
+
+            <select id="grupoAcademicoId"
+                    name="grupoAcademicoId"
+                    required>
+
+                <option value="">Seleccionar grupo</option>
+
+                <option th:each="grupo : ${grupos}"
+                        th:value="${grupo.id}"
+                        th:text="${grupo.nombre + ' - ' + grupo.codigo}">
+                </option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="fechaInicio">Fecha de inicio</label>
+
+            <input type="date"
+                   id="fechaInicio"
+                   name="fechaInicio"
+                   required
+                   th:attr="min=${fechaMinima},max=${fechaMaxima}"
+                   th:value="${fechaActual}">
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Registrar cursada
+        </button>
+
+        <a th:href="@{/admin-institucional/cursadas}">
+            Cancelar
+        </a>
+    </form>
+</div>
+
+</body>
+</html>

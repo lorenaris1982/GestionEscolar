@@ -1,0 +1,321 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administradores de Sede | Gestión Escolar</title>
+
+    <style>
+        body {
+            margin: 0;
+            background: #f3f5f9;
+            font-family: Arial, sans-serif;
+            color: #263445;
+        }
+
+        header {
+            background: #24476b;
+            color: white;
+            padding: 22px 30px;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        header p {
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        .contenedor {
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .panel {
+            background: white;
+            padding: 28px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            color: #24476b;
+            margin-top: 0;
+        }
+
+        .campo {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button, .volver {
+            display: inline-block;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 6px;
+            background: #24476b;
+            color: white;
+            text-decoration: none;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        button:hover, .volver:hover {
+            background: #193550;
+        }
+
+        .volver {
+            background: #64748b;
+            margin-left: 8px;
+        }
+
+        .mensaje {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 18px;
+        }
+
+        .exito {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .ayuda {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Gestión Escolar</h1>
+    <p>Administración de Administradores de Sede</p>
+</header>
+
+<main class="contenedor">
+
+    <section class="panel">
+
+        <h2>Registrar Administrador de Sede</h2>
+
+        <p>
+            Organización:
+            <strong th:text="${nombreOrganizacion}"></strong>
+        </p>
+
+        <div th:if="${mensajeExito}"
+             class="mensaje exito"
+             th:text="${mensajeExito}">
+        </div>
+
+        <div th:if="${mensajeError}"
+             class="mensaje error"
+             th:text="${mensajeError}">
+        </div>
+
+        <form th:action="@{/admin-organizacion/administradores-sede/registrar}"
+              method="post">
+
+            <div class="campo">
+                <label for="nombre">Nombre</label>
+                <input type="text"
+                       id="nombre"
+                       name="nombre"
+                       required>
+            </div>
+
+            <div class="campo">
+                <label for="apellido">Apellido</label>
+                <input type="text"
+                       id="apellido"
+                       name="apellido"
+                       required>
+            </div>
+
+            <div class="campo">
+                <label for="dni">DNI</label>
+                <input type="text"
+                       id="dni"
+                       name="dni"
+                       required>
+            </div>
+
+            <div class="campo">
+                <label for="contrasena">Contraseña inicial</label>
+                <input type="password"
+                       id="contrasena"
+                       name="contrasena"
+                       minlength="8"
+                       required>
+                <p class="ayuda">
+                    Debe tener al menos 8 caracteres.
+                </p>
+            </div>
+
+            <div class="campo">
+                <label for="institucionId">Institución</label>
+                <select id="institucionId"
+                        name="institucionId"
+                        required>
+                    <option value="">Seleccionar institución</option>
+
+                    <option th:each="institucion : ${instituciones}"
+                            th:value="${institucion.id}"
+                            th:text="${institucion.nombre}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="sedeId">Sede</label>
+                <select id="sedeId"
+                        name="sedeId"
+                        required>
+                    <option value="">Seleccionar sede</option>
+
+                    <option th:each="sede : ${sedes}"
+                            th:value="${sede.id}"
+                            th:text="${sede.nombre + ' - ' + sede.institucion.nombre}">
+                    </option>
+                </select>
+            </div>
+
+            <button type="submit">
+                Registrar Administrador de Sede
+            </button>
+
+            <a class="volver"
+               th:href="@{/admin-organizacion}">
+                Volver al panel
+            </a>
+
+        </form>
+
+    </section> 
+    
+    
+<hr style="margin: 30px 0; border: 0; border-top: 1px solid #cbd5e1;">
+
+<h2>Administradores de Sede registrados</h2>
+
+<div th:if="${#lists.isEmpty(administradores)}">
+    <p>No hay Administradores de Sede registrados en esta organización.</p>
+</div>
+
+<div th:unless="${#lists.isEmpty(administradores)}"
+     style="overflow-x: auto;">
+
+    <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+
+        <thead>
+            <tr style="background: #24476b; color: white;">
+                <th style="padding: 12px;">Nombre y apellido</th>
+                <th style="padding: 12px;">DNI</th>
+                <th style="padding: 12px;">Institución</th>
+                <th style="padding: 12px;">Sede</th>
+                <th style="padding: 12px;">Estado</th>
+                <th style="padding: 12px;">Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr th:each="administrador : ${administradores}"
+                style="border-bottom: 1px solid #cbd5e1;">
+
+                <td style="padding: 12px;"
+                    th:text="${administrador.identidadUsuario.nombre + ' ' + administrador.identidadUsuario.apellido}">
+                </td>
+
+                <td style="padding: 12px;"
+                    th:text="${administrador.identidadUsuario.dni}">
+                </td>
+
+                <td style="padding: 12px;"
+                    th:text="${administrador.institucion.nombre}">
+                </td>
+
+                <td style="padding: 12px;"
+                    th:text="${administrador.sede.nombre}">
+                </td>
+
+                <td style="padding: 12px;">
+                    <span th:if="${administrador.activo}"
+                          style="color: #166534; font-weight: bold;">
+                        Activo
+                    </span>
+
+                    <span th:unless="${administrador.activo}"
+                          style="color: #991b1b; font-weight: bold;">
+                        Inactivo
+                    </span>
+                </td>
+                
+                
+<td style="padding: 12px;">
+
+    <form th:if="${administrador.activo}"
+          th:action="@{/admin-organizacion/administradores-sede/{id}/desactivar(id=${administrador.id})}"
+          method="post"
+          style="display: inline;">
+
+        <button type="submit"
+                style="background: #b91c1c;"
+                onclick="return confirm('¿Querés desactivar este Administrador de Sede?');">
+            Desactivar
+        </button>
+
+    </form>
+
+    <form th:unless="${administrador.activo}"
+          th:action="@{/admin-organizacion/administradores-sede/{id}/reactivar(id=${administrador.id})}"
+          method="post"
+          style="display: inline;">
+
+        <button type="submit"
+                style="background: #15803d;"
+                onclick="return confirm('¿Querés reactivar este Administrador de Sede?');">
+            Reactivar
+        </button>
+
+    </form>
+
+</td>
+                
+
+            </tr>
+        </tbody>
+
+    </table>
+</div>
+     
+
+</main>
+
+</body>
+</html>

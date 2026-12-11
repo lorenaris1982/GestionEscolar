@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Grupo Académico</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Editar Grupo Académico</h1>
+                <p th:text="${nombreInstitucion}">
+                    Administración Institucional
+                </p>
+            </div>
+        </header>
+
+        <section class="contenido-principal">
+
+            <div class="acciones-superiores">
+                <a th:href="@{/admin-institucional}"
+                   class="btn-volver">
+                    Volver al menú principal
+                </a>
+            </div>
+
+            <div class="modulo-card">
+
+                <h2>Datos del grupo académico</h2>
+
+                <div th:if="${mensajeError}"
+                     th:text="${mensajeError}"
+                     class="mensaje-error">
+                </div>
+
+                <form th:action="@{/admin-institucional/grupos-academicos/{id}/editar(id=${grupo.id})}"
+                      method="post">
+
+                    <input type="hidden"
+                           th:name="${_csrf.parameterName}"
+                           th:value="${_csrf.token}">
+
+                    <div class="campo-formulario">
+                        <label for="nombre">Nombre:</label>
+                        <input type="text"
+                               id="nombre"
+                               name="nombre"
+                               th:value="${grupo.nombre}"
+                               maxlength="150"
+                               required>
+                    </div>
+
+                    <div class="campo-formulario">
+                        <label for="codigo">Código:</label>
+                        <input type="text"
+                               id="codigo"
+                               name="codigo"
+                               th:value="${grupo.codigo}"
+                               maxlength="50">
+                    </div>
+
+                    <div class="campo-formulario">
+                        <label for="tipo">Tipo:</label>
+                        <select id="tipo" name="tipo" required>
+                            <option th:each="tipo : ${tiposGrupo}"
+                                    th:value="${tipo}"
+                                    th:text="${tipo}"
+                                    th:selected="${grupo.tipo == tipo}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="campo-formulario">
+                        <label for="turno">Turno:</label>
+                        <input type="text"
+                               id="turno"
+                               name="turno"
+                               th:value="${grupo.turno}"
+                               maxlength="30">
+                    </div>
+
+                    <div class="campo-formulario">
+                        <label for="sedeId">Sede:</label>
+                        <select id="sedeId" name="sedeId">
+
+                            <option value="">Sin sede específica</option>
+
+                            <option th:each="sede : ${sedes}"
+                                    th:value="${sede.id}"
+                                    th:text="${sede.nombre}"
+                                    th:selected="${grupo.sede != null
+                                        and grupo.sede.id.equals(sede.id)}">
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <div class="acciones-superiores">
+                        <button type="submit" class="btn-principal">
+                            Guardar cambios
+                        </button>
+
+                        <a th:href="@{/admin-institucional/grupos-academicos(ofertaId=${grupo.ofertaEducativa.id})}"
+                           class="btn-secundario">
+                            Cancelar
+                        </a>
+                    </div>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
+

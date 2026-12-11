@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrador de Organización | Gestión Escolar</title>
+
+    <style>
+        body {
+            margin: 0;
+            background: #f3f5f9;
+            font-family: Arial, sans-serif;
+            color: #263445;
+        }
+
+        header {
+            background: #24476b;
+            color: white;
+            padding: 22px 30px;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        header p {
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        .contenedor {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .bienvenida {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .bienvenida h2 {
+            margin-top: 0;
+            color: #24476b;
+        }
+
+        .modulos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+        }
+
+        .modulo {
+            background: white;
+            padding: 24px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .modulo h3 {
+            margin-top: 0;
+            color: #24476b;
+        }
+
+        .modulo p {
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .modulo a {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 10px 16px;
+            background: #24476b;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .modulo a:hover {
+            background: #193550;
+        }
+
+        .salir {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 10px 18px;
+            background: #64748b;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Gestión Escolar</h1>
+    <p>Panel del Administrador de Organización</p>
+</header>
+
+<main class="contenedor">
+
+    <section class="bienvenida">
+        <h2>Bienvenido/a, <span th:text="${nombreAdministrador}"></span></h2>
+
+        <p>
+            Organización:
+            <strong th:text="${nombreOrganizacion}"></strong>
+        </p>
+
+        <p>
+            Desde este panel podrás administrar las instituciones
+            y los responsables institucionales de tu organización.
+        </p>
+    </section>
+
+    <section class="modulos">
+
+        <article class="modulo">
+            <h3>Instituciones</h3>
+            <p>
+                Consultar las instituciones públicas y privadas
+                pertenecientes a la organización.
+            </p>
+            <a th:href="@{/admin-organizacion/instituciones}">
+                Consultar instituciones
+            </a>
+        </article>
+        
+        
+<article class="modulo">
+
+    <h3>Gestión de Sedes</h3>
+
+    <p>
+        Registrar y consultar las sedes de las instituciones,
+        indicando su provincia, localidad y datos de contacto.
+    </p>
+
+    <a th:href="@{/admin-organizacion/sedes}">
+        Gestionar sedes
+    </a>
+
+</article>
+        
+
+        <article class="modulo">
+            <h3>Administradores Institucionales</h3>
+            <p>
+                Registrar y gestionar los perfiles de los
+                responsables de cada institución.
+            </p>
+            <a th:href="@{/admin-organizacion/administradores-institucionales}">
+                Gestionar administradores
+            </a>
+        </article>
+        
+        
+<article class="modulo">
+
+    <h3>Administradores de Sede</h3>
+
+    <p>
+        Registrar y gestionar los responsables de cada sede
+        perteneciente a las instituciones de la organización.
+    </p>
+
+    <a th:href="@{/admin-organizacion/administradores-sede}">
+        Gestionar administradores de sede
+    </a>
+
+</article>
+        
+
+        <article class="modulo">
+            <h3>Mi cuenta</h3>
+            <p>
+                Consultar tus datos personales y la información
+                de tu perfil.
+            </p>
+            <a th:href="@{/mi-cuenta}">
+                Consultar mi cuenta
+            </a>
+        </article>
+
+    </section>
+
+    <a class="salir" th:href="@{/logout}">
+        Cerrar sesión
+    </a>
+
+</main>
+
+</body>
+</html>

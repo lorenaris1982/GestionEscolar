@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Períodos Lectivos</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+
+<div class="container">
+    <h1>Períodos Lectivos</h1>
+
+    <p th:text="${nombreInstitucion}"></p>
+
+    <div th:if="${mensajeExito}" class="alert alert-success"
+         th:text="${mensajeExito}"></div>
+
+    <div th:if="${mensajeError}" class="alert alert-danger"
+         th:text="${mensajeError}"></div>
+
+    <div>
+        <a th:href="@{/admin-institucional/periodos-lectivos/registrar}">
+            Registrar período lectivo
+        </a>
+    </div>
+
+    <hr>
+
+    <form method="get"
+          th:action="@{/admin-institucional/periodos-lectivos}">
+
+        <label for="ofertaId">Filtrar por oferta educativa:</label>
+
+        <select id="ofertaId" name="ofertaId">
+            <option value="">Todas las ofertas</option>
+
+            <option th:each="oferta : ${ofertas}"
+                    th:value="${oferta.id}"
+                    th:text="${oferta.nivelEducativo}
+                        + ' - '
+                        + (${oferta.sede != null ? oferta.sede.nombre : 'Institucional'})"
+                    th:selected="${ofertaSeleccionada != null
+                        and ofertaSeleccionada.equals(oferta.id)}">
+            </option>
+        </select>
+
+        <button type="submit">Filtrar</button>
+        <a th:href="@{/admin-institucional/periodos-lectivos}">
+            Limpiar
+        </a>
+    </form>
+
+    <hr>
+
+    <h2>Períodos registrados</h2>
+
+    <p th:if="${#lists.isEmpty(periodos)}">
+        No hay períodos lectivos registrados.
+    </p>
+
+    <table th:if="${!#lists.isEmpty(periodos)}" border="1">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Oferta educativa</th>
+                <th>Fecha inicio</th>
+                <th>Fecha fin</th>
+                <th>Tipo</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr th:each="periodo : ${periodos}">
+                <td th:text="${periodo.nombre}"></td>
+
+                <td th:text="${periodo.ofertaEducativa.nivelEducativo}">
+                </td>
+
+                <td th:text="${periodo.fechaInicio}"></td>
+
+                <td th:text="${periodo.fechaFin}"></td>
+
+                <td th:text="${periodo.tipoPeriodo}"></td>
+
+                <td th:text="${periodo.estado}"></td>
+
+                <td>
+                    <form th:if="${periodo.estado.name() != 'EN_CURSO'
+                                  and periodo.estado.name() != 'FINALIZADO'
+                                  and periodo.estado.name() != 'CANCELADO'}"
+                          th:action="@{/admin-institucional/periodos-lectivos/{id}/estado(id=${periodo.id})}"
+                          method="post">
+
+                        <input type="hidden"
+                               name="nuevoEstado"
+                               value="EN_CURSO">
+
+                        <button type="submit">
+                            Iniciar período
+                        </button>
+                    </form>
+
+                    <form th:if="${periodo.estado.name() != 'FINALIZADO'}"
+                          th:action="@{/admin-institucional/periodos-lectivos/{id}/estado(id=${periodo.id})}"
+                          method="post">
+
+                        <input type="hidden"
+                               name="nuevoEstado"
+                               value="FINALIZADO">
+
+                        <button type="submit">
+                            Finalizar
+                        </button>
+                    </form>
+
+                    <form th:if="${periodo.estado.name() != 'CANCELADO'
+                                  and periodo.estado.name() != 'FINALIZADO'}"
+                          th:action="@{/admin-institucional/periodos-lectivos/{id}/estado(id=${periodo.id})}"
+                          method="post">
+
+                        <input type="hidden"
+                               name="nuevoEstado"
+                               value="CANCELADO">
+
+                        <button type="submit">
+                            Cancelar
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <br>
+
+    <a th:href="@{/admin-institucional}">
+        Volver al menú principal
+    </a>
+</div>
+
+</body>
+</html>

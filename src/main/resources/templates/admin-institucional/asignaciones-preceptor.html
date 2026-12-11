@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asignaciones de Preceptores</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Gestión de Asignaciones de Preceptores</h1>
+
+    <p th:if="${nombreInstitucion != null}">
+        Institución:
+        <strong th:text="${nombreInstitucion}">Institución</strong>
+    </p>
+
+    <div class="acciones">
+
+        <a th:href="@{/admin-institucional}">
+            Volver al panel
+        </a>
+
+        <a th:href="@{/admin-institucional/asignaciones-preceptor/nueva}"
+           class="btn btn-primary">
+            Nueva asignación
+        </a>
+
+    </div>
+
+    <div th:if="${mensajeExito != null}"
+         class="alert alert-success"
+         th:text="${mensajeExito}">
+    </div>
+
+    <div th:if="${mensajeError != null}"
+         class="alert alert-danger"
+         th:text="${mensajeError}">
+    </div>
+
+    <div th:if="${asignaciones == null or #lists.isEmpty(asignaciones)}">
+
+        <p>No hay asignaciones de preceptores registradas en esta institución.</p>
+
+    </div>
+
+    <div th:unless="${asignaciones == null or #lists.isEmpty(asignaciones)}"
+         class="table-responsive">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Preceptor</th>
+                    <th>Grupo académico</th>
+                    <th>Oferta educativa</th>
+                    <th>Período lectivo</th>
+                    <th>Fecha de inicio</th>
+                    <th>Fecha de finalización</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr th:each="asignacion : ${asignaciones}">
+
+                    <td th:text="${asignacion.perfilUsuario.identidadUsuario.apellido
+                        + ', '
+                        + asignacion.perfilUsuario.identidadUsuario.nombre}">
+                        Apellido, Nombre
+                    </td>
+
+                    <td th:text="${asignacion.grupoAcademico.nombre}">
+                        Grupo
+                    </td>
+
+                    <td th:text="${asignacion.grupoAcademico.ofertaEducativa.nivelEducativo}">
+                        Oferta educativa
+                    </td>
+
+                    <td th:text="${asignacion.periodoLectivo.nombre}">
+                        Período lectivo
+                    </td>
+
+                    <td th:text="${#temporals.format(asignacion.fechaInicio, 'dd/MM/yyyy')}">
+                        Fecha de inicio
+                    </td>
+
+                    <td>
+                        <span th:if="${asignacion.fechaFin != null}"
+                              th:text="${#temporals.format(asignacion.fechaFin, 'dd/MM/yyyy')}">
+                        </span>
+
+                        <span th:if="${asignacion.fechaFin == null}">
+                            -
+                        </span>
+                    </td>
+
+                    <td th:text="${asignacion.estado}">
+                        Estado
+                    </td>
+
+                    <td>
+
+                        <div th:if="${asignacion.estado.name() == 'PLANIFICADA'}">
+
+                            <form th:action="@{/admin-institucional/asignaciones-preceptor/{id}/estado(id=${asignacion.id})}"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="nuevoEstado"
+                                       value="ACTIVA">
+
+                                <button type="submit"
+                                        class="btn btn-primary">
+                                    Activar
+                                </button>
+
+                            </form>
+
+                            <form th:action="@{/admin-institucional/asignaciones-preceptor/{id}/estado(id=${asignacion.id})}"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="nuevoEstado"
+                                       value="CANCELADA">
+
+                                <button type="submit">
+                                    Cancelar
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                        <div th:if="${asignacion.estado.name() == 'ACTIVA'}">
+
+                            <form th:action="@{/admin-institucional/asignaciones-preceptor/{id}/estado(id=${asignacion.id})}"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="nuevoEstado"
+                                       value="FINALIZADA">
+
+                                <div class="form-group">
+
+                                    <label th:for="${'fechaFin-' + asignacion.id}">
+                                        Fecha de finalización
+                                    </label>
+
+                                    <input type="date"
+                                           name="fechaFin"
+                                           th:id="${'fechaFin-' + asignacion.id}"
+                                           th:attr="min=${asignacion.fechaInicio},
+                                                    max=${asignacion.periodoLectivo.fechaFin}"
+                                           required>
+
+                                </div>
+
+                                <button type="submit">
+                                    Finalizar
+                                </button>
+
+                            </form>
+
+                            <form th:action="@{/admin-institucional/asignaciones-preceptor/{id}/estado(id=${asignacion.id})}"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="nuevoEstado"
+                                       value="CANCELADA">
+
+                                <button type="submit">
+                                    Cancelar
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                        <span th:if="${asignacion.estado.name() == 'FINALIZADA'}">
+                            Asignación finalizada
+                        </span>
+
+                        <span th:if="${asignacion.estado.name() == 'CANCELADA'}">
+                            Asignación cancelada
+                        </span>
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

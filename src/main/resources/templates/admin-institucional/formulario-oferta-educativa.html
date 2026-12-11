@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar oferta educativa</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Registrar oferta educativa</h1>
+                <p th:text="${nombreInstitucion}">
+                    Administración Institucional
+                </p>
+            </div>
+        </header>
+
+        <section class="contenido-principal">
+
+            <div class="acciones-superiores">
+                <a th:href="@{/admin-institucional}"
+                   class="btn-volver">
+                    Volver al menú principal
+                </a>
+            </div>
+
+            <div class="modulo-card">
+
+                <h2>Datos de la oferta educativa</h2>
+
+                <p class="texto-ayuda">
+                    Seleccioná el nivel educativo y dónde se desarrollará
+                    la oferta dentro de la institución.
+                </p>
+
+                <div th:if="${mensajeError}"
+                     class="mensaje-error">
+                    <p th:text="${mensajeError}"></p>
+                </div>
+
+                <form th:action="@{/admin-institucional/ofertas-educativas/registrar}"
+                      method="post">
+
+                    <div class="campo-formulario">
+                        <label for="nivelEducativo">
+                            Nivel educativo:
+                        </label>
+
+                        <select id="nivelEducativo"
+                                name="nivelEducativo"
+                                required>
+
+                            <option value="">
+                                Seleccionar nivel
+                            </option>
+
+                            <option th:each="nivel : ${nivelesEducativos}"
+                                    th:value="${nivel}"
+                                    th:text="${nivel}">
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <div class="campo-formulario">
+                        <label for="sedeId">
+                            Ámbito de la oferta:
+                        </label>
+
+                        <select id="sedeId" name="sedeId">
+
+                            <option value="">
+                                Toda la institución
+                            </option>
+
+                            <option th:each="sede : ${sedes}"
+                                    th:value="${sede.id}"
+                                    th:text="${sede.nombre}">
+                            </option>
+
+                        </select>
+
+                        <p class="texto-ayuda">
+                            Si seleccionás «Toda la institución», la oferta
+                            no quedará vinculada a una sede específica.
+                        </p>
+                    </div>
+
+                    <div class="acciones-superiores">
+
+                        <button type="submit" class="btn-principal">
+                            Registrar oferta educativa
+                        </button>
+
+                        <a th:href="@{/admin-institucional/ofertas-educativas}"
+                           class="btn-secundario">
+                            Cancelar
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

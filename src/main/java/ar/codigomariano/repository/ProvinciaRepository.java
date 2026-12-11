@@ -1,7 +1,9 @@
 
+
 package ar.codigomariano.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -13,4 +15,6 @@ public interface ProvinciaRepository
     List<Provincia> findByPaisId(Long paisId);
 
     List<Provincia> findByNombreContainingIgnoreCase(String nombre);
+
+    Optional<Provincia> findByCodigoGeoref(String codigoGeoref);
 }

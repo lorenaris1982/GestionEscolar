@@ -11,6 +11,8 @@ public interface SedeRepository extends JpaRepository<Sede, Long> {
 
     List<Sede> findByInstitucionId(Long institucionId);
 
+    List<Sede> findByInstitucionIdAndActivaTrue(Long institucionId);
+
     List<Sede> findByLocalidadId(Long localidadId);
 
     List<Sede> findByNombreContainingIgnoreCase(String nombre);

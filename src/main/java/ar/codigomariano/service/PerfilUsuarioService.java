@@ -3,6 +3,7 @@ package ar.codigomariano.service;
 
 import java.util.List;
 
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,15 +14,20 @@ import ar.codigomariano.ejemplo1.domain.PerfilUsuario;
 import ar.codigomariano.ejemplo1.domain.RolUsuario;
 import ar.codigomariano.ejemplo1.domain.Sede;
 import ar.codigomariano.repository.IdentidadUsuarioRepository;
+import ar.codigomariano.repository.PerfilUsuarioRepository;
 
 @Service
 public class PerfilUsuarioService {
 
     private final IdentidadUsuarioRepository identidadRepository;
+    private final PerfilUsuarioRepository perfilUsuarioRepository;
 
     public PerfilUsuarioService(
-            IdentidadUsuarioRepository identidadRepository) {
+            IdentidadUsuarioRepository identidadRepository,
+            PerfilUsuarioRepository perfilUsuarioRepository) {
+    	
         this.identidadRepository = identidadRepository;
+        this.perfilUsuarioRepository = perfilUsuarioRepository;
     }
 
     @Transactional
@@ -45,9 +51,73 @@ public class PerfilUsuarioService {
 
         identidad.agregarPerfil(perfil);
 
-        identidadRepository.save(identidad);
+        PerfilUsuario perfilGuardado = perfilUsuarioRepository.save(perfil);
 
-        return perfil;
+        return perfilGuardado;
+    }
+    
+    @Transactional
+    public PerfilUsuario asignarOReactivarPerfil(
+            Long identidadId,
+            RolUsuario rol,
+            Organizacion organizacion,
+            Institucion institucion,
+            Sede sede) {
+
+        IdentidadUsuario identidad = buscarIdentidad(identidadId);
+
+        validarAmbito(rol, organizacion, institucion, sede);
+
+        PerfilUsuario existente = identidad.getPerfiles().stream()
+                .filter(p -> p.getRol() == rol)
+                .filter(p -> mismoAmbito(
+                        p, organizacion, institucion, sede))
+                .findFirst()
+                .orElse(null);
+
+        if (existente != null) {
+
+            if (existente.isActivo()) {
+                throw new IllegalArgumentException(
+                        "La persona ya tiene asignado este perfil en el mismo ámbito."
+                );
+            }
+
+            existente.setActivo(true);
+            identidadRepository.save(identidad);
+
+            return existente;
+        }
+
+        PerfilUsuario nuevo = new PerfilUsuario(
+                rol,
+                organizacion,
+                institucion,
+                sede
+        );
+
+        identidad.agregarPerfil(nuevo);
+
+        PerfilUsuario nuevoGuardado =
+                perfilUsuarioRepository.save(nuevo);
+
+        return nuevoGuardado;
+    }
+    
+    @Transactional(readOnly = true)
+    public boolean existePerfilInactivo(
+            Long identidadId,
+            RolUsuario rol,
+            Organizacion organizacion,
+            Institucion institucion,
+            Sede sede) {
+
+        IdentidadUsuario identidad = buscarIdentidad(identidadId);
+
+        return identidad.getPerfiles().stream()
+                .filter(p -> p.getRol() == rol)
+                .filter(p -> mismoAmbito(p, organizacion, institucion, sede))
+                .anyMatch(p -> !p.isActivo());
     }
 
     @Transactional
@@ -72,17 +142,51 @@ public class PerfilUsuarioService {
                                 "La identidad no tiene asignado este perfil en el ámbito indicado."
                         ));
 
-        identidad.quitarPerfil(perfil);
+        perfil.setActivo(false);
+
+        identidadRepository.save(identidad);
+    }
+    
+    @Transactional
+    public void reactivarPerfil(
+            Long identidadId,
+            RolUsuario rol,
+            Organizacion organizacion,
+            Institucion institucion,
+            Sede sede) {
+
+        IdentidadUsuario identidad = buscarIdentidad(identidadId);
+
+        validarAmbito(rol, organizacion, institucion, sede);
+
+        PerfilUsuario perfil = identidad.getPerfiles().stream()
+                .filter(p -> p.getRol() == rol)
+                .filter(p -> mismoAmbito(
+                        p, organizacion, institucion, sede))
+                .findFirst()
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "No existe este perfil en el ámbito indicado."
+                        ));
+
+        if (perfil.isActivo()) {
+            throw new IllegalArgumentException(
+                    "El perfil ya se encuentra activo."
+            );
+        }
+
+        perfil.setActivo(true);
 
         identidadRepository.save(identidad);
     }
 
     @Transactional(readOnly = true)
     public List<PerfilUsuario> consultarPerfiles(Long identidadId) {
-
         IdentidadUsuario identidad = buscarIdentidad(identidadId);
 
-        return identidad.getPerfiles();
+        return identidad.getPerfiles().stream()
+                .filter(PerfilUsuario::isActivo)
+                .toList();
     }
 
     private IdentidadUsuario buscarIdentidad(Long identidadId) {
@@ -108,18 +212,7 @@ public class PerfilUsuarioService {
 
         switch (rol) {
 
-            case ADMINISTRADOR_GENERAL:
-
-                if (organizacion != null
-                        || institucion != null
-                        || sede != null) {
-
-                    throw new IllegalArgumentException(
-                            "El administrador general no debe tener un ámbito asignado."
-                    );
-                }
-                break;
-
+            
             case ADMINISTRADOR_ORGANIZACION:
 
                 if (organizacion == null
@@ -146,18 +239,14 @@ public class PerfilUsuarioService {
                 break;
 
             case ADMINISTRADOR_SEDE:
-
-                if (sede == null) {
-
+                if (institucion == null || sede == null) {
                     throw new IllegalArgumentException(
-                            "El administrador de sede requiere una sede."
+                            "El administrador de sede requiere una institución y una sede."
                     );
                 }
-
                 validarInstitucionDeSede(institucion, sede);
-
                 validarOrganizacionDeInstitucion(
-                        organizacion, sede.getInstitucion());
+                        organizacion, institucion);
                 break;
 
             case DIRECTIVO:
@@ -191,9 +280,26 @@ public class PerfilUsuarioService {
             Organizacion organizacion,
             Institucion institucion) {
 
-        if (organizacion != null
-                && institucion.getOrganizacion() != null
-                && !mismaEntidad(
+        if (organizacion == null || institucion == null) {
+            throw new IllegalArgumentException(
+                    "La organización y la institución son obligatorias."
+            );
+        }
+
+        if (!organizacion.isActiva()) {
+            throw new IllegalArgumentException(
+                    "La organización se encuentra suspendida."
+            );
+        }
+
+        if (!institucion.isActiva()) {
+            throw new IllegalArgumentException(
+                    "La institución se encuentra suspendida."
+            );
+        }
+
+        if (institucion.getOrganizacion() == null
+                || !mismaEntidad(
                         organizacion.getId(),
                         institucion.getOrganizacion().getId())) {
 
@@ -207,9 +313,26 @@ public class PerfilUsuarioService {
             Institucion institucion,
             Sede sede) {
 
-        if (institucion != null
-                && sede.getInstitucion() != null
-                && !mismaEntidad(
+        if (institucion == null || sede == null) {
+            throw new IllegalArgumentException(
+                    "La institución y la sede son obligatorias."
+            );
+        }
+        
+        if (!sede.isActiva()) {
+            throw new IllegalArgumentException(
+                    "No se puede asignar un perfil a una sede inactiva."
+            );
+        }
+
+        if (!institucion.isActiva()) {
+            throw new IllegalArgumentException(
+                    "La institución se encuentra suspendida."
+            );
+        }
+
+        if (sede.getInstitucion() == null
+                || !mismaEntidad(
                         institucion.getId(),
                         sede.getInstitucion().getId())) {
 

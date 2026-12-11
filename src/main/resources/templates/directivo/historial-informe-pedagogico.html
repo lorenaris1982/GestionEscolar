@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Historial del informe pedagógico</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .contenedor {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #263b57;
+        }
+
+        .descripcion {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+            vertical-align: top;
+        }
+
+        th {
+            background: #263b57;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f5f7fa;
+        }
+
+        .observaciones {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            min-width: 200px;
+        }
+
+        .vacio {
+            padding: 20px;
+            background: #edf2f8;
+            border-radius: 6px;
+            color: #555;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 11px 17px;
+            background: #315b89;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .volver:hover {
+            background: #24466d;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <h1>Historial del informe pedagógico</h1>
+
+    <p class="descripcion">
+        Registro cronológico de las acciones realizadas sobre el informe.
+        Desde aquí podés consultar los responsables, las fechas y las
+        observaciones registradas durante el proceso.
+    </p>
+
+    <!-- HISTORIAL VACÍO -->
+
+    <div th:if="${historial == null or #lists.isEmpty(historial)}"
+         class="vacio">
+
+        No hay movimientos registrados para este informe.
+
+    </div>
+
+    <!-- TABLA DEL HISTORIAL -->
+
+    <div class="tabla-contenedor"
+         th:if="${historial != null and !#lists.isEmpty(historial)}">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Fecha y hora</th>
+                    <th>Movimiento</th>
+                    <th>Responsable</th>
+                    <th>Observaciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr th:each="evento : ${historial}">
+
+                    <td th:text="${#temporals.format(evento.fechaEvento, 'dd/MM/yyyy HH:mm')}">
+                    </td>
+
+                    <td th:text="${evento.tipoEvento}">
+                    </td>
+
+                    <td>
+                        <span th:text="${evento.perfilResponsable.identidadUsuario.nombre}">
+                        </span>
+
+                        <span th:text="${evento.perfilResponsable.identidadUsuario.apellido}">
+                        </span>
+                    </td>
+
+                    <td class="observaciones"
+                        th:text="${evento.observaciones}">
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <a class="volver"
+       th:href="@{/informes-pedagogicos/directivo}">
+        Volver a informes pedagógicos
+    </a>
+
+</div>
+
+</body>
+</html>

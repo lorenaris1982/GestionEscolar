@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Docentes de la institución</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Docentes de la institución</h1>
+                <p>Administración de fichas docentes</p>
+            </div>
+
+            <a th:href="@{/admin-institucional}"
+               class="btn-volver">
+                Menú principal
+            </a>
+        </header>
+
+        <section class="contenido-principal">
+
+            <div class="modulo-card">
+
+                <div class="acciones-superiores">
+                    <a th:href="@{/admin-institucional/profesores/registrar}"
+                       class="btn-principal">
+                        Registrar ficha docente
+                    </a>
+                </div>
+
+                <h2>Docentes registrados</h2>
+
+                <div th:if="${#lists.isEmpty(profesores)}"
+                     class="mensaje-informativo">
+                    Todavía no hay fichas docentes registradas.
+                </div>
+
+                <div class="tabla-contenedor"
+                     th:unless="${#lists.isEmpty(profesores)}">
+
+                    <table class="tabla-datos">
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>DNI</th>
+                                <th>Nombre</th>
+                                <th>Especialidad</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="profesor : ${profesores}">
+
+                                <td th:text="${profesor.id}"></td>
+
+                                <td th:text="${profesor.perfilUsuario.identidadUsuario.dni}"></td>
+
+                                <td th:text="${profesor.perfilUsuario.identidadUsuario.nombre}"></td>
+
+                                <td th:text="${profesor.especialidad != null
+                                    ? profesor.especialidad : '-'}"></td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

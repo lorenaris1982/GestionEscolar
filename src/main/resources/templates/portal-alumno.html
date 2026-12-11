@@ -1,31 +1,132 @@
+
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portal del Alumno</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
 </head>
 
 <body>
 
-    <h1>Portal del Alumno</h1>
+<div class="admin-layout">
 
-    <h2 th:text="'Bienvenido/a ' + ${alumno.nombre} + ' ' + ${alumno.apellido}"></h2>
+    <main class="main-content">
 
-    <h3>Mis datos</h3>
+        <header class="topbar">
+            <div>
+                <h1>Portal del Alumno</h1>
+                <p>Mi espacio académico</p>
+            </div>
+        </header>
 
-    <p th:text="'DNI: ' + ${alumno.dni}"></p>
-    <p th:text="'Legajo: ' + ${alumno.numeroLegajo}"></p>
-    <p th:text="'Curso: ' + ${alumno.curso}"></p>
-    <p th:text="'División: ' + ${alumno.division}"></p>
-    <p th:text="'Turno: ' + ${alumno.turno}"></p>
-    <p th:text="'Mail: ' + ${alumno.mail}"></p>
-    <p th:text="'Teléfono: ' + ${alumno.telefono}"></p>
-    
-    <br>
+        <section class="contenido-principal">
 
-    <a href="/alumno/modificar">Modificar mis datos</a>
+            <div class="modulo-card">
+
+                <h2 th:text="'¡Bienvenido/a '
+                    + ${alumno.nombre}
+                    + ' '
+                    + ${alumno.apellido}">
+                    ¡Bienvenido/a!
+                </h2>
+
+                <p class="texto-ayuda">
+                    Desde este portal podés consultar tus datos personales
+                    y académicos.
+                </p>
+
+            </div>
+
+            <div class="modulo-card">
+
+                <h2>Mis datos personales</h2>
+
+                <div class="datos-plan">
+
+                    <p>
+                        <strong>DNI:</strong>
+                        <span th:text="${alumno.dni}"></span>
+                    </p>
+
+                    <p>
+                        <strong>Correo electrónico:</strong>
+                        <span th:text="${alumno.mail != null
+                            ? alumno.mail
+                            : 'No registrado'}">
+                        </span>
+                    </p>
+
+                    <p>
+                        <strong>Teléfono:</strong>
+                        <span th:text="${alumno.telefono != null
+                            ? alumno.telefono
+                            : 'No registrado'}">
+                        </span>
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="modulo-card">
+
+                <h2>Mi información académica</h2>
+
+                <div class="datos-plan">
+
+                    <p>
+                        <strong>Número de legajo:</strong>
+                        <span th:text="${alumno.numeroLegajo}"></span>
+                    </p>
+
+                    <p>
+                        <strong>Curso:</strong>
+                        <span th:text="${alumno.curso}"></span>
+                    </p>
+
+                    <p>
+                        <strong>División:</strong>
+                        <span th:text="${alumno.division}"></span>
+                    </p>
+
+                    <p>
+                        <strong>Turno:</strong>
+                        <span th:text="${alumno.turno}"></span>
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="modulo-card">
+
+                <h2>Administrar mis datos</h2>
+
+                <p class="texto-ayuda">
+                    Podés actualizar tu correo electrónico y teléfono
+                    cuando lo necesites.
+                </p>
+
+                <div class="acciones-superiores">
+
+                    <a th:href="@{/alumno/modificar}"
+                       class="btn-principal">
+                        Modificar mis datos
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
 
 </body>
-
 </html>

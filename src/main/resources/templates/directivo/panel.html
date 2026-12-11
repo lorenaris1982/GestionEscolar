@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Panel del Directivo | Gestión Escolar</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <!-- BARRA LATERAL -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            <h2>Gestión Escolar</h2>
+            <p>Panel Directivo</p>
+        </div>
+
+        <nav>
+            <a th:href="@{/directivo}">
+                Inicio
+            </a>
+
+            <a th:href="@{/informes-pedagogicos/directivo}">
+                Informes pedagógicos
+            </a>
+        </nav>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">
+                Cerrar sesión
+            </button>
+        </form>
+
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>
+                    Bienvenido/a,
+                    <span th:text="${perfil.identidadUsuario.nombre}"></span>
+                    <span th:text="${perfil.identidadUsuario.apellido}"></span>
+                </h1>
+
+                <p th:text="${institucion.nombre}"></p>
+            </div>
+
+            <span class="estado">Directivo</span>
+        </header>
+
+        <!-- PRESENTACIÓN -->
+        <section class="page-header">
+            <h2>Panel de gestión directiva</h2>
+
+            <p>
+                Desde este espacio podés realizar el seguimiento
+                institucional y acceder a las herramientas de gestión
+                pedagógica correspondientes a tu función.
+            </p>
+        </section>
+
+        <!-- MÓDULOS -->
+        <section class="modulos-grid">
+
+            <a class="modulo-card"
+               th:href="@{/informes-pedagogicos/directivo}">
+
+                <h3>Informes pedagógicos</h3>
+
+                <p>
+                    Consultá los informes elaborados por los profesores,
+                    revisá los antecedentes de los alumnos y aprobá
+                    los informes para continuar con su entrega.
+                </p>
+
+            </a>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,5 +1,7 @@
+
 package ar.codigomariano.controller;
 
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -9,9 +11,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import jakarta.servlet.http.HttpSession;
 
 import ar.codigomariano.ejemplo1.domain.Alumno;
+import ar.codigomariano.ejemplo1.domain.IdentidadUsuario;
 import ar.codigomariano.service.AlumnoService;
-
-import org.springframework.ui.Model;
 
 @Controller
 public class AlumnoController {
@@ -23,11 +24,20 @@ public class AlumnoController {
     }
 
     @GetMapping("/alumno/modificar")
-    public String mostrarFormularioModificar(HttpSession session, Model model) {
+    public String mostrarFormularioModificar(
+            HttpSession session,
+            Model model) {
 
-        Alumno alumno = (Alumno) session.getAttribute("alumno");
+        Alumno alumno = obtenerAlumnoSeleccionado(session);
+
+        if (alumno == null) {
+            return "redirect:/seleccionar-perfil";
+        }
+
+        IdentidadUsuario identidad = alumno.getIdentidadUsuario();
 
         model.addAttribute("alumno", alumno);
+        model.addAttribute("identidad", identidad);
 
         return "modificar-alumno";
     }
@@ -38,7 +48,11 @@ public class AlumnoController {
             @RequestParam("telefono") String telefono,
             HttpSession session) {
 
-        Alumno alumno = (Alumno) session.getAttribute("alumno");
+        Alumno alumno = obtenerAlumnoSeleccionado(session);
+
+        if (alumno == null) {
+            return "redirect:/seleccionar-perfil";
+        }
 
         Alumno actualizado = alumnoService.actualizarDatosContacto(
                 alumno.getId(),
@@ -50,19 +64,48 @@ public class AlumnoController {
 
         return "redirect:/alumno/portal";
     }
-    
+
     @GetMapping("/alumno/portal")
     public String mostrarPortal(
-            org.springframework.security.core.Authentication authentication,
+            Authentication authentication,
             HttpSession session,
             Model model) {
 
-        Alumno alumno = alumnoService.buscarPorDni(authentication.getName());
+        if (authentication == null
+                || !authentication.isAuthenticated()) {
+            return "redirect:/login";
+        }
+
+        Alumno alumno = obtenerAlumnoSeleccionado(session);
+
+        if (alumno == null) {
+            return "redirect:/seleccionar-perfil";
+        }
+
+        IdentidadUsuario identidad = alumno.getIdentidadUsuario();
 
         session.setAttribute("alumno", alumno);
+
         model.addAttribute("alumno", alumno);
+        model.addAttribute("identidad", identidad);
 
         return "portal-alumno";
     }
-    
+
+    private Alumno obtenerAlumnoSeleccionado(HttpSession session) {
+
+        Object perfilId = session.getAttribute("perfilUsuarioId");
+
+        if (!(perfilId instanceof Long)) {
+            return null;
+        }
+
+        try {
+            return alumnoService.buscarPorPerfilId((Long) perfilId);
+
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
 }
+

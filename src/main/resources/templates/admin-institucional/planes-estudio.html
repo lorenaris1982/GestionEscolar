@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gestión de planes de estudio</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Gestión de planes de estudio</h1>
+                <p>Administración de los planes académicos de la institución</p>
+            </div>
+
+            <a th:href="@{/admin-institucional}"
+               class="btn-volver">
+                Menú principal
+            </a>
+        </header>
+
+        <section class="contenido-principal">
+
+            <div class="modulo-card">
+
+                <p>
+                    <strong>Institución:</strong>
+                    <span th:text="${nombreInstitucion}"></span>
+                </p>
+
+                <div th:if="${mensajeExito}" class="mensaje-exito">
+                    <p th:text="${mensajeExito}"></p>
+                </div>
+
+                <div th:if="${mensajeError}" class="mensaje-error">
+                    <p th:text="${mensajeError}"></p>
+                </div>
+
+                <div class="acciones-superiores">
+                    <a th:href="@{/admin-institucional/planes-estudio/nuevo}"
+                       class="btn-principal">
+                        Registrar nuevo plan
+                    </a>
+                </div>
+
+                <h2>Planes registrados</h2>
+
+                <div th:if="${#lists.isEmpty(planes)}"
+                     class="mensaje-informativo">
+                    Todavía no hay planes de estudio registrados.
+                </div>
+
+                <div class="tabla-contenedor"
+                     th:unless="${#lists.isEmpty(planes)}">
+
+                    <table class="tabla-datos">
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Código</th>
+                                <th>Versión</th>
+                                <th>Oferta educativa</th>
+                                <th>Carrera</th>
+                                <th>Vigencia desde</th>
+                                <th>Vigencia hasta</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="plan : ${planes}">
+
+                                <td th:text="${plan.id}"></td>
+
+                                <td th:text="${plan.nombre}"></td>
+
+                                <td th:text="${plan.codigo != null
+                                    ? plan.codigo : 'Sin código'}"></td>
+
+                                <td th:text="${plan.version}"></td>
+
+                                <td th:text="${plan.ofertaEducativa.nivelEducativo}"></td>
+
+                                <td th:text="${plan.carrera != null
+                                    ? plan.carrera.nombre : 'No corresponde'}"></td>
+
+                                <td th:text="${plan.fechaVigenciaDesde != null
+                                    ? plan.fechaVigenciaDesde : 'Sin definir'}"></td>
+
+                                <td th:text="${plan.fechaVigenciaHasta != null
+                                    ? plan.fechaVigenciaHasta : 'Sin definir'}"></td>
+
+                                <td>
+                                    <span th:text="${plan.estado}"></span>
+                                </td>
+
+                                <td>
+
+                                    <form th:action="@{/admin-institucional/planes-estudio/{id}/estado(id=${plan.id})}"
+                                          method="post">
+
+                                        <select name="nuevoEstado" required>
+
+                                            <option th:each="estado : ${estadosPlan}"
+                                                    th:value="${estado}"
+                                                    th:text="${estado}"
+                                                    th:selected="${estado == plan.estado}">
+                                            </option>
+
+                                        </select>
+
+                                        <button type="submit"
+                                                class="btn-secundario">
+                                            Actualizar estado
+                                        </button>
+
+                                    </form>
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de usuarios - Gestión Escolar</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f3f5f8;
+            color: #263445;
+        }
+
+        .contenedor {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .encabezado {
+            margin-bottom: 25px;
+        }
+
+        .contexto {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+            margin-bottom: 22px;
+        }
+
+        .acciones, .busqueda {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .principal {
+            background: #2563eb;
+            color: white;
+        }
+
+        .secundario {
+            background: #e8edf5;
+            color: #263445;
+        }
+
+        .busqueda input {
+            flex: 1;
+            min-width: 220px;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        .ayuda {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .separador {
+            border: 0;
+            border-top: 1px solid #e5e7eb;
+            margin: 25px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 18px;
+        }
+
+        th, td {
+            padding: 13px 10px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f8fafc;
+        }
+
+        .mensaje {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .exito {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .vacio {
+            color: #64748b;
+            padding: 20px 0;
+        }
+
+        .estado {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+
+        .activo {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .inactivo {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 15px;
+            }
+
+            .tabla-contenedor {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <header class="encabezado">
+
+        <h1>Gestión de usuarios</h1>
+
+        <p class="contexto">
+            Institución:
+            <strong th:text="${nombreInstitucion}"></strong>
+        </p>
+
+    </header>
+
+    <section class="panel">
+
+        <div th:if="${mensajeExito}"
+             class="mensaje exito"
+             th:text="${mensajeExito}">
+        </div>
+
+        <div th:if="${mensajeError}"
+             class="mensaje error"
+             th:text="${mensajeError}">
+        </div>
+
+        <div class="acciones">
+
+            <a class="boton principal"
+               th:href="@{/admin-institucional/usuarios/registrar}">
+                Registrar nuevo usuario
+            </a>
+
+            <a class="boton secundario"
+               th:href="@{/admin-institucional}">
+                Volver al panel principal
+            </a>
+
+        </div>
+
+        <h2>Consultar usuarios de esta institución</h2>
+
+        <form class="busqueda"
+              th:action="@{/admin-institucional/usuarios}"
+              method="get">
+
+            <input type="text"
+                   name="busqueda"
+                   th:value="${busqueda}"
+                   placeholder="DNI, nombre o apellido">
+
+            <button type="submit" class="boton principal">
+                Consultar
+            </button>
+
+            <a class="boton secundario"
+               th:href="@{/admin-institucional/usuarios}">
+                Limpiar búsqueda
+            </a>
+
+        </form>
+
+        <hr class="separador">
+
+        <h2>Incorporar una persona ya registrada</h2>
+
+        <p class="ayuda">
+            Buscá por DNI a una persona que ya tenga una identidad
+            en Gestión Escolar, incluso si actualmente pertenece
+            a otra institución. Podrás asignarle un nuevo perfil
+            en esta institución sin crear otra identidad.
+        </p>
+
+        <form class="busqueda"
+              th:action="@{/admin-institucional/usuarios/buscar-dni}"
+              method="get">
+
+            <input type="text"
+                   name="dni"
+                   placeholder="Ingresá el DNI de la persona"
+                   pattern="[0-9]{7,8}"
+                   maxlength="8"
+                   required>
+
+            <button type="submit" class="boton principal">
+                Buscar por DNI
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Resultados de la consulta</h2>
+
+        <p th:if="${busqueda == null or busqueda.isEmpty()}"
+           class="vacio">
+
+            Ingresá un DNI, nombre o apellido para consultar
+            los usuarios de esta institución.
+
+        </p>
+
+        <p th:if="${busqueda != null and !busqueda.isEmpty() and #lists.isEmpty(usuarios)}"
+           class="vacio">
+
+            No se encontraron usuarios con ese criterio de búsqueda.
+
+        </p>
+
+        <div class="tabla-contenedor"
+             th:if="${not #lists.isEmpty(usuarios)}">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Apellido</th>
+                        <th>DNI</th>
+                        <th>Perfiles de esta institución</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="usuario : ${usuarios}">
+
+                        <td th:text="${usuario.nombre}"></td>
+
+                        <td th:text="${usuario.apellido}"></td>
+
+                        <td th:text="${usuario.dni}"></td>
+
+                        <td>
+
+                            <div th:each="perfil : ${usuario.perfiles}">
+
+                                <span th:text="${perfil.rol}"></span>
+                                -
+                                <span th:text="${perfil.nombreSede}"></span>
+
+                                <span th:if="${perfil.activo}"
+                                      class="estado activo">
+                                    Activo
+                                </span>
+
+                                <span th:unless="${perfil.activo}"
+                                      class="estado inactivo">
+                                    Inactivo
+                                </span>
+
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            <a class="boton secundario"
+                               th:href="@{/admin-institucional/usuarios/{id}(id=${usuario.identidadId})}">
+                                Ver ficha
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <a class="boton secundario"
+           th:href="@{/admin-institucional}">
+            Volver al panel principal
+        </a>
+
+        <form th:action="@{/logout}" method="post"
+              style="margin-top: 20px;">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit" class="boton principal">
+                Cerrar sesión
+            </button>
+
+        </form>
+
+    </section>
+
+</div>
+
+</body>
+</html>

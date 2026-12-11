@@ -1,0 +1,628 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Valores de escala | Gestión Escolar</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 20px;
+            background: #f3f5f9;
+            font-family: Arial, sans-serif;
+            color: #263445;
+        }
+
+        .contenedor {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .panel {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+        }
+
+        h1, h2 {
+            color: #24476b;
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        h2 {
+            margin-top: 35px;
+            font-size: 21px;
+        }
+
+        .descripcion {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .institucion {
+            margin: 20px 0;
+            padding: 18px;
+            background: #eef2ff;
+            border-radius: 7px;
+            line-height: 1.7;
+        }
+
+        .mensaje {
+            margin: 15px 0;
+            padding: 13px;
+            border-radius: 6px;
+        }
+
+        .exito {
+            background: #e8f7ed;
+            color: #21834b;
+        }
+
+        .error {
+            background: #fdecec;
+            color: #bd3542;
+        }
+
+        .formulario {
+            padding: 25px;
+            margin-top: 20px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+        }
+
+        .grupo {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #24476b;
+        }
+
+        .fila {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .ayuda {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 12px 19px;
+            border: none;
+            border-radius: 6px;
+            background: #24476b;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .boton:hover {
+            background: #183653;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #edf1f7;
+            color: #34445b;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .aprobado {
+            color: #21834b;
+            font-weight: bold;
+        }
+
+        .desaprobado {
+            color: #bd3542;
+            font-weight: bold;
+        }
+
+        .estado {
+            font-weight: bold;
+        }
+
+        .activo {
+            color: #21834b;
+        }
+
+        .inactivo {
+            color: #bd3542;
+        }
+
+        .vacio {
+            padding: 25px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 20px;
+            background: #24476b;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+        
+        .acciones {
+    min-width: 220px;
+}
+
+.edicion {
+    margin-top: 8px;
+}
+
+.edicion summary {
+    display: inline-block;
+    padding: 9px 13px;
+    background: #e8eef6;
+    color: #24476b;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.formulario-edicion {
+    min-width: 260px;
+    padding: 15px;
+    margin-top: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.formulario-edicion .grupo {
+    margin-bottom: 12px;
+}
+
+.formulario-edicion label {
+    font-size: 13px;
+}
+
+.formulario-edicion input,
+.formulario-edicion select {
+    padding: 9px;
+    font-size: 14px;
+}
+
+.boton-guardar {
+    width: 100%;
+    margin-top: 5px;
+}
+
+        @media (max-width: 650px) {
+            .fila {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="contenedor">
+
+    <section class="panel">
+
+        <h1>Administración de valores</h1>
+
+        <p class="descripcion">
+            Registrá los valores que integran esta escala de calificación
+            y definí cuáles representan una aprobación.
+        </p>
+
+        <div class="institucion">
+
+            <strong>Institución:</strong>
+            <span th:text="${nombreInstitucion}"></span>
+
+            <br>
+
+            <strong>Configuración:</strong>
+            <span th:text="${configuracion.nombre}"></span>
+
+            <br>
+
+            <strong>Nivel educativo:</strong>
+            <span th:text="${configuracion.nivelEducativo}"></span>
+
+            <br>
+
+            <strong>Escala:</strong>
+            <span th:text="${escala.nombre}"></span>
+
+            <br>
+
+            <strong>Tipo:</strong>
+            <span th:text="${configuracion.tipoEscala}"></span>
+
+        </div>
+
+        <div th:if="${mensajeExito}"
+             class="mensaje exito"
+             th:text="${mensajeExito}">
+        </div>
+
+        <div th:if="${mensajeError}"
+             class="mensaje error"
+             th:text="${mensajeError}">
+        </div>
+
+        <h2>Registrar nuevo valor</h2>
+
+        <div class="formulario">
+
+            <form method="post"
+                  th:action="@{/admin-institucional/escalas-calificacion/{configuracionId}/{escalaId}/valores/registrar(
+                    configuracionId=${configuracion.id},
+                    escalaId=${escala.id})}">
+
+                <div class="fila">
+
+                    <div class="grupo">
+
+                        <label for="codigo">Código *</label>
+
+                        <input type="text"
+                               id="codigo"
+                               name="codigo"
+                               maxlength="50"
+                               placeholder="Ej.: 1"
+                               required>
+
+                        <p class="ayuda">
+                            Identificador único dentro de esta escala.
+                        </p>
+
+                    </div>
+
+                    <div class="grupo">
+
+                        <label for="valorNumerico">
+                            Valor numérico *
+                        </label>
+
+                        <input type="number"
+                               id="valorNumerico"
+                               name="valorNumerico"
+                               min="1"
+                               max="10"
+                               step="0.01"
+                               required>
+
+                    </div>
+
+                </div>
+
+                <div class="grupo">
+
+                    <label for="descripcion">Descripción *</label>
+
+                    <input type="text"
+                           id="descripcion"
+                           name="descripcion"
+                           maxlength="200"
+                           placeholder="Ej.: Nota 7"
+                           required>
+
+                </div>
+
+                <div class="fila">
+
+                    <div class="grupo">
+
+                        <label for="aprobado">
+                            ¿Este valor representa aprobación? *
+                        </label>
+
+                        <select id="aprobado"
+                                name="aprobado"
+                                required>
+
+                            <option value="">Seleccioná una opción</option>
+
+                            <option value="false">No aprobado</option>
+
+                            <option value="true">Aprobado</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="grupo">
+
+                        <label for="ordenVisualizacion">
+                            Orden de visualización *
+                        </label>
+
+                        <input type="number"
+                               id="ordenVisualizacion"
+                               name="ordenVisualizacion"
+                               min="1"
+                               step="1"
+                               required>
+
+                    </div>
+
+                </div>
+
+                <button type="submit" class="boton">
+                    Registrar valor
+                </button>
+
+            </form>
+
+        </div>
+
+        <h2>Valores registrados</h2>
+
+        <div class="tabla-contenedor">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Código</th>
+                        <th>Descripción</th>
+                        <th>Valor</th>
+                        <th>Resultado</th>
+                        <th>Orden</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="valor : ${valores}">
+
+                        <td th:text="${valor.id}"></td>
+
+                        <td th:text="${valor.codigo}"></td>
+
+                        <td th:text="${valor.descripcion}"></td>
+
+                        <td>
+                            <span th:if="${valor.valorNumerico != null}"
+                                  th:text="${valor.valorNumerico}">
+                            </span>
+
+                            <span th:if="${valor.valorNumerico == null
+                                and valor.valorMinimo != null}"
+                                  th:text="${valor.valorMinimo + ' - ' + valor.valorMaximo}">
+                            </span>
+                        </td>
+
+                        <td>
+                            <span th:if="${valor.aprobado}"
+                                  class="aprobado">
+                                Aprobado
+                            </span>
+
+                            <span th:unless="${valor.aprobado}"
+                                  class="desaprobado">
+                                No aprobado
+                            </span>
+                        </td>
+
+                        <td th:text="${valor.ordenVisualizacion}"></td>
+
+                        <td>
+                            <span th:if="${valor.activo}"
+                                  class="estado activo">
+                                Activo
+                            </span>
+
+                            <span th:unless="${valor.activo}"
+                                  class="estado inactivo">
+                                Inactivo
+                            </span>
+                        </td>
+                        
+                        <td class="acciones">
+
+    <details class="edicion" th:if="${valor.activo}">
+
+        <summary>Editar</summary>
+
+        <form method="post"
+              class="formulario-edicion"
+              th:action="@{/admin-institucional/escalas-calificacion/{configuracionId}/{escalaId}/valores/{valorId}/editar(
+                  configuracionId=${configuracion.id},
+                  escalaId=${escala.id},
+                  valorId=${valor.id})}">
+
+            <div class="grupo">
+
+                <label>Código</label>
+
+                <input type="text"
+                       name="codigo"
+                       th:value="${valor.codigo}"
+                       maxlength="30"
+                       required>
+
+            </div>
+
+            <div class="grupo">
+
+                <label>Descripción</label>
+
+                <input type="text"
+                       name="descripcion"
+                       th:value="${valor.descripcion}"
+                       maxlength="100"
+                       required>
+
+            </div>
+
+            <div class="grupo">
+
+                <label>Valor numérico</label>
+
+                <input type="number"
+                       name="valorNumerico"
+                       th:value="${valor.valorNumerico}"
+                       min="1"
+                       max="10"
+                       step="0.01">
+
+            </div>
+
+            <div class="grupo">
+
+                <label>Valor mínimo</label>
+
+                <input type="number"
+                       name="valorMinimo"
+                       th:value="${valor.valorMinimo}"
+                       min="1"
+                       max="10"
+                       step="0.01">
+
+            </div>
+
+            <div class="grupo">
+
+                <label>Valor máximo</label>
+
+                <input type="number"
+                       name="valorMaximo"
+                       th:value="${valor.valorMaximo}"
+                       min="1"
+                       max="10"
+                       step="0.01">
+
+            </div>
+
+            <div class="grupo">
+
+                <label>¿Representa aprobación?</label>
+
+                <select name="aprobado" required>
+
+                    <option value="false"
+                            th:selected="${!valor.aprobado}">
+                        No aprobado
+                    </option>
+
+                    <option value="true"
+                            th:selected="${valor.aprobado}">
+                        Aprobado
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="grupo">
+
+                <label>Orden de visualización</label>
+
+                <input type="number"
+                       name="ordenVisualizacion"
+                       th:value="${valor.ordenVisualizacion}"
+                       min="1"
+                       step="1"
+                       required>
+
+            </div>
+
+            <button type="submit" class="boton boton-guardar">
+                Guardar cambios
+            </button>
+
+        </form>
+
+    </details>
+
+    <span th:unless="${valor.activo}">
+        No disponible
+    </span>
+
+</td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(valores)}">
+
+                        <td colspan="8" class="vacio">
+                            Todavía no hay valores registrados
+                            para esta escala.
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <a class="volver"
+           th:href="@{/admin-institucional/escalas-calificacion/{id}(id=${configuracion.id})}">
+            Volver a escalas
+        </a>
+
+    </section>
+
+</main>
+
+</body>
+</html>

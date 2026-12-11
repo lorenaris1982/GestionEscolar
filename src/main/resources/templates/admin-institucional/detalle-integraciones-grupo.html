@@ -1,0 +1,428 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial de grupos del alumno</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <style>
+        .contenido-principal {
+            padding: 30px;
+        }
+
+        .encabezado-pagina {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .encabezado-pagina h1 {
+            color: #172b4d;
+            margin: 0 0 8px;
+        }
+
+        .descripcion {
+            color: #64748b;
+            margin: 0;
+        }
+
+        .tarjeta {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .tarjeta h2 {
+            color: #172b4d;
+            font-size: 19px;
+            margin: 0 0 18px;
+        }
+
+        .datos-alumno {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+        }
+
+        .dato label {
+            display: block;
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .dato strong {
+            color: #334155;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 700px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #334155;
+        }
+
+        td {
+            color: #475569;
+        }
+
+        .estado {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .estado-activa {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .estado-finalizada {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .estado-anulada {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .boton {
+            display: inline-block;
+            border: none;
+            border-radius: 7px;
+            padding: 8px 12px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .boton-principal {
+            background: #1d4ed8;
+            color: white;
+        }
+
+        .boton-finalizar {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .boton-anular {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .boton-volver {
+            color: #1d4ed8;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .mensaje {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        .mensaje.exito {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .mensaje.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .vacio {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        .formulario-fecha {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .formulario-fecha input {
+            padding: 7px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 768px) {
+            .contenido-principal {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2>Gestión Escolar</h2>
+            <p>Administración institucional</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a th:href="@{/admin-institucional}">Inicio</a>
+            <a th:href="@{/admin-institucional/usuarios}">Usuarios</a>
+            <a th:href="@{/admin-institucional/inscripciones}">Inscripciones</a>
+            <a class="activo"
+               th:href="@{/admin-institucional/integraciones-grupos}">
+                Integración a grupos
+            </a>
+            <a th:href="@{/admin-institucional/grupos-academicos}">
+                Grupos académicos
+            </a>
+            <a th:href="@{/admin-institucional/asignaciones-docentes}">
+                Asignaciones docentes
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <span>Administración institucional</span>
+            <span th:text="${nombreInstitucion}">Institución</span>
+        </header>
+
+        <section class="contenido-principal">
+
+            <div class="encabezado-pagina">
+                <div>
+                    <h1>Historial de grupos del alumno</h1>
+                    <p class="descripcion">
+                        Consultá la trayectoria del alumno dentro de sus grupos académicos.
+                    </p>
+                </div>
+            </div>
+
+            <div th:if="${mensajeExito}"
+                 class="mensaje exito"
+                 th:text="${mensajeExito}">
+            </div>
+
+            <div th:if="${mensajeError}"
+                 class="mensaje error"
+                 th:text="${mensajeError}">
+            </div>
+
+            <div class="tarjeta">
+
+                <h2>Datos de la inscripción</h2>
+
+                <div class="datos-alumno">
+
+                    <div class="dato">
+                        <label>Alumno</label>
+                        <strong th:text="${inscripcion.alumno.perfilUsuario.identidadUsuario.nombre
+                            + ' '
+                            + inscripcion.alumno.perfilUsuario.identidadUsuario.apellido}">
+                        </strong>
+                    </div>
+
+                    <div class="dato">
+                        <label>Legajo</label>
+                        <strong th:text="${inscripcion.alumno.numeroLegajo}"></strong>
+                    </div>
+
+                    <div class="dato">
+                        <label>Oferta educativa</label>
+                      <strong th:text="${inscripcion.ofertaEducativa.nivelEducativo}"></strong>  
+                    </div>
+
+                    <div class="dato">
+                        <label>Período lectivo</label>
+                        <strong th:text="${inscripcion.periodoLectivo.nombre}"></strong>
+                    </div>
+
+                    <div class="dato">
+                        <label>Estado de inscripción</label>
+                        <strong th:text="${inscripcion.estado}"></strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="tarjeta">
+
+                <div class="encabezado-pagina">
+                    <div>
+                        <h2>Historial de integraciones</h2>
+                        <p class="descripcion">
+                            Cada registro representa la permanencia del alumno en un grupo.
+                        </p>
+                    </div>
+
+                    <a class="boton boton-principal"
+                       th:if="${inscripcion.estado.name() == 'ACTIVA'}"
+                       th:href="@{/admin-institucional/integraciones-grupos/inscripcion/{id}/nueva(id=${inscripcion.id})}">
+                        Asignar a un grupo
+                    </a>
+                </div>
+
+                <div class="tabla-contenedor">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Grupo académico</th>
+                                <th>Código</th>
+                                <th>Tipo</th>
+                                <th>Fecha de ingreso</th>
+                                <th>Fecha de egreso</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="integracion : ${integraciones}">
+
+                                <td th:text="${integracion.grupoAcademico.nombre}">
+                                </td>
+
+                                <td th:text="${integracion.grupoAcademico.codigo}">
+                                </td>
+
+                                <td th:text="${integracion.grupoAcademico.tipo}">
+                                </td>
+
+                                <td th:text="${#temporals.format(integracion.fechaIngreso, 'dd/MM/yyyy')}">
+                                </td>
+
+                                <td>
+                                    <span th:if="${integracion.fechaEgreso != null}"
+                                          th:text="${#temporals.format(integracion.fechaEgreso, 'dd/MM/yyyy')}">
+                                    </span>
+                                    <span th:unless="${integracion.fechaEgreso != null}">
+                                        —
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="estado"
+                                          th:classappend="${'estado-' + #strings.toLowerCase(integracion.estado.name())}"
+                                          th:text="${integracion.estado}">
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="acciones"
+                                         th:if="${integracion.estado.name() == 'ACTIVA'}">
+
+                                        <form class="formulario-fecha"
+                                              method="post"
+                                              th:action="@{/admin-institucional/integraciones-grupos/{id}/finalizar(id=${integracion.id})}">
+
+                                            <input type="hidden"
+                                                   name="inscripcionId"
+                                                   th:value="${inscripcion.id}">
+
+                                            <input type="date"
+                                                   name="fechaEgreso"
+                                                   th:value="${fechaActual}"
+                                                   required>
+
+                                            <button type="submit"
+                                                    class="boton boton-finalizar">
+                                                Finalizar
+                                            </button>
+                                        </form>
+
+                                        <form method="post"
+                                              th:action="@{/admin-institucional/integraciones-grupos/{id}/anular(id=${integracion.id})}">
+
+                                            <input type="hidden"
+                                                   name="inscripcionId"
+                                                   th:value="${inscripcion.id}">
+
+                                            <input type="hidden"
+                                                   name="fechaEgreso"
+                                                   th:value="${fechaActual}">
+
+                                            <button type="submit"
+                                                    class="boton boton-anular"
+                                                    onclick="return confirm('¿Confirmás la anulación de esta integración?');">
+                                                Anular
+                                            </button>
+                                        </form>
+
+                                    </div>
+
+                                    <span th:if="${integracion.estado.name() != 'ACTIVA'}">
+                                        Sin acciones
+                                    </span>
+                                </td>
+
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(integraciones)}">
+                                <td colspan="7" class="vacio">
+                                    El alumno todavía no tiene integraciones registradas.
+                                </td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </div>
+
+            <a class="boton-volver"
+               th:href="@{/admin-institucional/integraciones-grupos}">
+                Volver al listado de inscripciones
+            </a>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

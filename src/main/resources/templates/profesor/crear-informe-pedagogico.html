@@ -1,0 +1,401 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${modoEdicion == true} ? 'Corregir informe pedagógico' : 'Elaborar informe pedagógico'">
+        Informe pedagógico
+    </title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .contenedor {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #263b57;
+        }
+
+        .alumno {
+            background: #edf2f8;
+            padding: 18px;
+            border-radius: 7px;
+            margin-bottom: 25px;
+        }
+
+        .campo {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #34495e;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccd3dc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .fechas {
+            display: flex;
+            gap: 20px;
+        }
+
+        .fechas .campo {
+            flex: 1;
+        }
+
+        .botones {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        button, .volver {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button {
+            background: #315b89;
+            color: white;
+        }
+
+        button:hover {
+            background: #24466d;
+        }
+
+        .volver {
+            background: #e4e8ed;
+            color: #333;
+        }
+
+        .ayuda {
+            color: #777;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .mensaje-error {
+            background-color: #fdecea;
+            color: #a93226;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+            border: 1px solid #f5c6cb;
+        }
+
+        .mensaje-exito {
+            background-color: #e8f5e9;
+            color: #276738;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+            border: 1px solid #c3e6cb;
+        }
+
+        .aviso-edicion {
+            background: #fff5e6;
+            border-left: 4px solid #d69a36;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .fechas {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            body {
+                padding: 12px;
+            }
+
+            .contenedor {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <h1 th:text="${modoEdicion == true} ? 'Corregir informe pedagógico' : 'Elaborar informe pedagógico'">
+        Elaborar informe pedagógico
+    </h1>
+
+    <p>
+        Completá la información correspondiente al proceso
+        de aprendizaje y desarrollo del alumno.
+    </p>
+
+    <!-- MENSAJES -->
+
+    <div th:if="${mensajeError}"
+         class="mensaje-error">
+
+        <strong>Error al guardar:</strong>
+        <span th:text="${mensajeError}"></span>
+
+    </div>
+
+    <div th:if="${mensajeExito}"
+         class="mensaje-exito"
+         th:text="${mensajeExito}">
+    </div>
+
+    <!-- DATOS DEL ALUMNO -->
+
+    <div class="alumno">
+
+        <h3>Datos del alumno</h3>
+
+        <p>
+            <strong>Nombre:</strong>
+            <span th:text="|${inscripcion.alumno.identidadUsuario.nombre} ${inscripcion.alumno.identidadUsuario.apellido}|"></span>
+        </p>
+
+        <p>
+            <strong>DNI:</strong>
+            <span th:text="${inscripcion.alumno.identidadUsuario.dni}"></span>
+        </p>
+
+        <p>
+            <strong>Legajo:</strong>
+            <span th:text="${inscripcion.alumno.numeroLegajo}"></span>
+        </p>
+
+        <p>
+            <strong>Curso:</strong>
+            <span th:text="${inscripcion.alumno.curso}"></span>
+        </p>
+
+        <p>
+            <strong>División:</strong>
+            <span th:text="${inscripcion.alumno.division}"></span>
+        </p>
+
+        <p>
+            <strong>Turno:</strong>
+            <span th:text="${inscripcion.alumno.turno}"></span>
+        </p>
+
+        <p>
+            <strong>Período lectivo:</strong>
+            <span th:text="${inscripcion.periodoLectivo.nombre}"></span>
+        </p>
+
+    </div>
+
+    <!-- AVISO DE CORRECCIÓN -->
+
+    <div th:if="${modoEdicion == true}" class="aviso-edicion">
+
+        <strong>Informe devuelto para corrección.</strong>
+
+        <p>
+            Realizá los cambios solicitados por el Directivo.
+            Al guardar, se actualizará el mismo informe.
+            Después podrás reenviarlo a revisión.
+        </p>
+
+    </div>
+
+    <!-- FORMULARIO -->
+
+    <form th:action="${modoEdicion == true} ? @{/informes-pedagogicos/profesor/editar} : @{/informes-pedagogicos/profesor/crear}"
+          method="post">
+
+        <input th:if="${modoEdicion == true}"
+               type="hidden"
+               name="informeId"
+               th:value="${informe.id}">
+
+        <input th:unless="${modoEdicion == true}"
+               type="hidden"
+               name="inscripcionId"
+               th:value="${inscripcion.id}">
+
+        <!-- TÍTULO -->
+
+        <div class="campo">
+
+            <label for="titulo">Título del informe</label>
+
+            <input type="text"
+                   id="titulo"
+                   name="titulo"
+                   maxlength="150"
+                   placeholder="Ej.: Informe de seguimiento pedagógico"
+                   th:value="${modoEdicion == true ? informe.titulo : ''}"
+                   required>
+
+        </div>
+
+        <!-- FECHAS -->
+
+        <div class="fechas">
+
+            <div class="campo">
+
+                <label for="fechaDesde">Desde</label>
+
+                <input type="date"
+                       id="fechaDesde"
+                       name="fechaDesde"
+                       th:value="${modoEdicion == true ? informe.fechaDesde : ''}"
+                       required>
+
+            </div>
+
+            <div class="campo">
+
+                <label for="fechaHasta">Hasta</label>
+
+                <input type="date"
+                       id="fechaHasta"
+                       name="fechaHasta"
+                       th:value="${modoEdicion == true ? informe.fechaHasta : ''}"
+                       required>
+
+            </div>
+
+        </div>
+
+        <!-- FORTALEZAS -->
+
+        <div class="campo">
+
+            <label for="fortalezas">Fortalezas del alumno</label>
+
+            <textarea id="fortalezas"
+                      name="fortalezas"
+                      th:text="${modoEdicion == true ? informe.fortalezas : ''}"
+                      maxlength="3000"
+                      placeholder="Describir las capacidades, habilidades y fortalezas observadas."></textarea>
+
+        </div>
+
+        <!-- AVANCES -->
+
+        <div class="campo">
+
+            <label for="avances">Avances y logros</label>
+
+            <textarea id="avances"
+                      name="avances"
+                      th:text="${modoEdicion == true ? informe.avances : ''}"
+                      maxlength="3000"
+                      placeholder="Describir los avances y logros alcanzados durante el período."></textarea>
+
+        </div>
+
+        <!-- ACOMPAÑAMIENTO -->
+
+        <div class="campo">
+
+            <label for="aspectosAcompanamiento">
+                Aspectos que requieren acompañamiento
+            </label>
+
+            <textarea id="aspectosAcompanamiento"
+                      name="aspectosAcompanamiento"
+                      th:text="${modoEdicion == true ? informe.aspectosAcompanamiento : ''}"
+                      maxlength="3000"
+                      placeholder="Indicar las dificultades o necesidades de acompañamiento identificadas."></textarea>
+
+        </div>
+
+        <!-- CONCLUSIONES -->
+
+        <div class="campo">
+
+            <label for="conclusiones">Conclusiones</label>
+
+            <textarea id="conclusiones"
+                      name="conclusiones"
+                      th:text="${modoEdicion == true ? informe.conclusiones : ''}"
+                      maxlength="3000"
+                      placeholder="Incorporar una valoración general del proceso pedagógico."></textarea>
+
+        </div>
+
+        <!-- RECOMENDACIONES -->
+
+        <div class="campo">
+
+            <label for="recomendaciones">Recomendaciones</label>
+
+            <textarea id="recomendaciones"
+                      name="recomendaciones"
+                      th:text="${modoEdicion == true ? informe.recomendaciones : ''}"
+                      maxlength="3000"
+                      placeholder="Proponer estrategias y acciones para continuar acompañando al alumno."></textarea>
+
+        </div>
+
+        <!-- AYUDA -->
+
+        <p class="ayuda" th:unless="${modoEdicion == true }">
+            El informe se guardará como BORRADOR.
+            Podrás enviarlo a revisión cuando esté completo.
+        </p>
+
+        <!-- BOTONES -->
+
+        <div class="botones">
+
+            <button type="submit"
+                    th:text="${modoEdicion == true } ? 'Guardar correcciones' : 'Guardar borrador'">
+                Guardar borrador
+            </button>
+
+            <a th:href="@{/informes-pedagogicos/profesor}"
+               class="volver">
+                Volver a mis informes
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+</body>
+</html>

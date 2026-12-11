@@ -21,6 +21,9 @@ public class Provincia {
     @Column(nullable = false, length = 100)
     private String nombre;
 
+    @Column(name = "codigo_georef", unique = true, length = 20)
+    private String codigoGeoref;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "pais_id", nullable = false)
     private Pais pais;
@@ -31,9 +34,17 @@ public class Provincia {
     protected Provincia() {
     }
 
+    // Constructor existente: se conserva para no romper código anterior.
     public Provincia(String nombre, Pais pais) {
         this.nombre = nombre;
         this.pais = pais;
+    }
+
+    // Constructor para importar provincias desde Georef.
+    public Provincia(String nombre, Pais pais, String codigoGeoref) {
+        this.nombre = nombre;
+        this.pais = pais;
+        this.codigoGeoref = codigoGeoref;
     }
 
     public Long getId() {
@@ -46,6 +57,14 @@ public class Provincia {
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
+    }
+
+    public String getCodigoGeoref() {
+        return codigoGeoref;
+    }
+
+    public void setCodigoGeoref(String codigoGeoref) {
+        this.codigoGeoref = codigoGeoref;
     }
 
     public Pais getPais() {

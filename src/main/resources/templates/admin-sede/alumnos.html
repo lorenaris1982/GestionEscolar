@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alumnos de la sede | Gestión Escolar</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px 20px;
+            background: #f3f5f9;
+            font-family: Arial, sans-serif;
+            color: #263445;
+        }
+
+        .contenedor {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .panel {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+        }
+
+        h1, h2 {
+            color: #24476b;
+        }
+
+        .datos {
+            margin: 20px 0;
+            padding: 18px;
+            background: #eef2ff;
+            border-radius: 8px;
+            line-height: 1.8;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+            margin-top: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #edf1f7;
+            color: #34445b;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .vacio {
+            padding: 25px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 20px;
+            background: #24476b;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="contenedor">
+    <section class="panel">
+
+        <h1>Alumnos de la sede</h1>
+
+        <p>
+            Consulta de alumnos vinculados a la sede asignada.
+        </p>
+
+        <div class="datos">
+            <strong>Institución:</strong>
+            <span th:text="${nombreInstitucion}"></span>
+            <br>
+
+            <strong>Sede:</strong>
+            <span th:text="${nombreSede}"></span>
+            <br>
+
+            <strong>Total de alumnos:</strong>
+            <span th:text="${#lists.size(alumnos)}"></span>
+        </div>
+
+        <h2>Listado de alumnos</h2>
+
+        <div class="tabla-contenedor">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Legajo</th>
+                        <th>Apellido</th>
+                        <th>Nombre</th>
+                        <th>DNI</th>
+                        <th>Curso</th>
+                        <th>División</th>
+                        <th>Turno</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="alumno : ${alumnos}">
+                        <td th:text="${alumno.numeroLegajo}"></td>
+                        <td th:text="${alumno.identidadUsuario.apellido}"></td>
+                        <td th:text="${alumno.identidadUsuario.nombre}"></td>
+                        <td th:text="${alumno.identidadUsuario.dni}"></td>
+                        <td th:text="${alumno.curso}"></td>
+                        <td th:text="${alumno.division}"></td>
+                        <td th:text="${alumno.turno}"></td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(alumnos)}">
+                        <td colspan="7" class="vacio">
+                            Todavía no hay alumnos registrados en esta sede.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <a class="volver" th:href="@{/admin-sede}">
+            Volver al panel
+        </a>
+
+    </section>
+</main>
+
+</body>
+</html>

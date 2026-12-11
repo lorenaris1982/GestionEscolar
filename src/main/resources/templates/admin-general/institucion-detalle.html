@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de institución | Gestión Escolar</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            color: #253047;
+        }
+
+        header {
+            background: #172b4d;
+            color: white;
+            padding: 22px 35px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 23px;
+        }
+
+        main {
+            max-width: 850px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .panel {
+            background: white;
+            padding: 28px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        h2 {
+            color: #172b4d;
+            margin-top: 0;
+        }
+
+        .campo {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccd3df;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .dato {
+            background: #f3f5f9;
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        button, a {
+            display: inline-block;
+            padding: 11px 17px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px 3px 0 0;
+        }
+
+        .primario {
+            background: #24558a;
+            color: white;
+        }
+
+        .secundario {
+            background: #e5eaf1;
+            color: #253047;
+        }
+
+        .estado-activo {
+            color: #25835a;
+            font-weight: bold;
+        }
+
+        .estado-inactivo {
+            color: #b93b45;
+            font-weight: bold;
+        }
+
+        .separador {
+            border: none;
+            border-top: 1px solid #e5e9ef;
+            margin: 25px 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #718096;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Gestión Escolar | Administrador General</h1>
+</header>
+
+<main>
+
+    <section class="panel">
+
+        <h2>Detalle de institución</h2>
+
+        <div class="campo">
+            <label>ID</label>
+            <div class="dato" th:text="${institucion.id}"></div>
+        </div>
+
+        <div class="campo">
+            <label>Nombre</label>
+            <div class="dato" th:text="${institucion.nombre}"></div>
+        </div>
+
+        <div class="campo">
+            <label>Código institucional</label>
+            <div class="dato"
+                 th:text="${institucion.codigoInstitucional != null
+                    ? institucion.codigoInstitucional : '-'}">
+            </div>
+        </div>
+
+        <div class="campo">
+            <label>Tipo de gestión</label>
+            <div class="dato" th:text="${institucion.tipoGestion}"></div>
+        </div>
+
+        <div class="campo">
+            <label>Organización educativa</label>
+            <div class="dato" th:text="${institucion.organizacion.nombre}"></div>
+        </div>
+
+        <div class="campo">
+            <label>Estado</label>
+
+            <span th:if="${institucion.activa}" class="estado-activo">
+                Activa
+            </span>
+
+            <span th:unless="${institucion.activa}" class="estado-inactivo">
+                Suspendida
+            </span>
+        </div>
+
+        <hr class="separador">
+
+        <h2>Actualizar institución</h2>
+
+        <form th:action="@{/admin-general/instituciones/{id}/actualizar(id=${institucion.id})}"
+              method="post">
+
+            <div class="campo">
+                <label for="nombre">Nombre</label>
+                <input type="text"
+                       id="nombre"
+                       name="nombre"
+                       maxlength="150"
+                       th:value="${institucion.nombre}"
+                       required>
+            </div>
+
+            <div class="campo">
+                <label for="codigoInstitucional">Código institucional</label>
+                <input type="text"
+                       id="codigoInstitucional"
+                       name="codigoInstitucional"
+                       maxlength="50"
+                       th:value="${institucion.codigoInstitucional}">
+            </div>
+
+            <div class="campo">
+                <label for="tipoGestion">Tipo de gestión</label>
+
+                <select id="tipoGestion" name="tipoGestion" required>
+                    <option value="PUBLICA"
+                            th:selected="${institucion.tipoGestion.name() == 'PUBLICA'}">
+                        Pública
+                    </option>
+
+                    <option value="PRIVADA"
+                            th:selected="${institucion.tipoGestion.name() == 'PRIVADA'}">
+                        Privada
+                    </option>
+                </select>
+            </div>
+
+            <button type="submit" class="primario">
+                Guardar cambios
+            </button>
+
+            <a th:href="@{/admin-general}" class="secundario">
+                Volver al panel
+            </a>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer>
+    Gestión Escolar - Administración General
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asignar Preceptor</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Asignar Preceptor a Grupo Académico</h1>
+
+    <p th:if="${nombreInstitucion != null}">
+        Institución:
+        <strong th:text="${nombreInstitucion}">Institución</strong>
+    </p>
+
+    <div class="acciones">
+
+        <a th:href="@{/admin-institucional/asignaciones-preceptor}">
+            Volver a asignaciones
+        </a>
+
+        <a th:href="@{/admin-institucional}">
+            Volver al panel
+        </a>
+
+    </div>
+
+    <div th:if="${mensajeError != null}"
+         class="alert alert-danger"
+         th:text="${mensajeError}">
+    </div>
+
+    <form th:action="@{/admin-institucional/asignaciones-preceptor/registrar}"
+          method="post">
+
+        <div class="form-group">
+
+            <label for="perfilUsuarioId">
+                Preceptor
+            </label>
+
+            <select id="perfilUsuarioId"
+                    name="perfilUsuarioId"
+                    required>
+
+                <option value="">
+                    Seleccionar preceptor
+                </option>
+
+                <option th:each="preceptor : ${preceptores}"
+                        th:value="${preceptor.id}"
+                        th:text="${preceptor.identidadUsuario.apellido
+                            + ', '
+                            + preceptor.identidadUsuario.nombre}">
+                </option>
+
+            </select>
+
+            <p th:if="${preceptores == null or #lists.isEmpty(preceptores)}">
+                No hay perfiles de preceptores activos en esta institución.
+            </p>
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="grupoAcademicoId">
+                Grupo académico
+            </label>
+
+            <select id="grupoAcademicoId"
+                    name="grupoAcademicoId"
+                    required>
+
+                <option value="">
+                    Seleccionar grupo
+                </option>
+
+                <option th:each="grupo : ${grupos}"
+                        th:value="${grupo.id}"
+                        th:text="${grupo.nombre
+                            + ' - '
+                            + (grupo.codigo != null ? grupo.codigo : 'Sin código')
+                            + ' - '
+                            + grupo.ofertaEducativa.nivelEducativo}">
+                </option>
+
+            </select>
+
+            <p th:if="${grupos == null or #lists.isEmpty(grupos)}">
+                No hay grupos académicos activos disponibles.
+            </p>
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="periodoLectivoId">
+                Período lectivo
+            </label>
+
+            <select id="periodoLectivoId"
+                    name="periodoLectivoId"
+                    required>
+
+                <option value="">
+                    Seleccionar período lectivo
+                </option>
+
+                <option th:each="periodo : ${periodos}"
+                        th:value="${periodo.id}"
+                        th:text="${periodo.nombre
+                            + ' ('
+                            + #temporals.format(periodo.fechaInicio, 'dd/MM/yyyy')
+                            + ' al '
+                            + #temporals.format(periodo.fechaFin, 'dd/MM/yyyy')
+                            + ')'}">
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="fechaInicio">
+                Fecha de inicio de la asignación
+            </label>
+
+            <input type="date"
+                   id="fechaInicio"
+                   name="fechaInicio"
+                   required
+                   th:value="${fechaActual}">
+
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary">
+            Registrar asignación
+        </button>
+
+        <a th:href="@{/admin-institucional/asignaciones-preceptor}">
+            Cancelar
+        </a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

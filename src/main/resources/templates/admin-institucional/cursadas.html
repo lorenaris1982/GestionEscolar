@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Cursadas</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Gestión de Cursadas</h1>
+
+    <p th:if="${nombreInstitucion != null}">
+        Institución:
+        <strong th:text="${nombreInstitucion}">Institución</strong>
+    </p>
+
+    <div class="acciones">
+
+        <a th:href="@{/admin-institucional}">
+            Volver al panel
+        </a>
+
+        <a th:href="@{/admin-institucional/cursadas/nueva}"
+           class="btn btn-primary">
+            Registrar cursada
+        </a>
+
+    </div>
+
+    <div th:if="${mensaje != null}"
+         class="alert alert-success"
+         th:text="${mensaje}">
+    </div>
+
+    <div th:if="${error != null}"
+         class="alert alert-danger"
+         th:text="${error}">
+    </div>
+
+    <div th:if="${cursadas == null or #lists.isEmpty(cursadas)}">
+
+        <p>No hay cursadas registradas en esta institución.</p>
+
+    </div>
+
+    <div th:unless="${cursadas == null or #lists.isEmpty(cursadas)}"
+         class="table-responsive">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Alumno</th>
+                    <th>Legajo</th>
+                    <th>Materia</th>
+                    <th>Grupo</th>
+                    <th>Período lectivo</th>
+                    <th>Fecha de inicio</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr th:each="cursada : ${cursadas}">
+
+                    <td th:text="${cursada.inscripcion.alumno.identidadUsuario.apellido
+                        + ', ' +
+                        cursada.inscripcion.alumno.identidadUsuario.nombre}">
+                        Apellido, Nombre
+                    </td>
+
+                    <td th:text="${cursada.inscripcion.alumno.numeroLegajo}">
+                        Legajo
+                    </td>
+
+                    <td th:text="${cursada.materiaPlanEstudio.materia.nombre}">
+                        Materia
+                    </td>
+
+                    <td th:text="${cursada.grupoAcademico.nombre}">
+                        Grupo
+                    </td>
+
+                    <td th:text="${cursada.periodoLectivo.nombre}">
+                        Período lectivo
+                    </td>
+
+                    <td th:text="${#temporals.format(cursada.fechaInicio, 'dd/MM/yyyy')}">
+                        Fecha
+                    </td>
+
+                    <td th:text="${cursada.estado}">
+                        Estado
+                    </td>
+
+                    <td>
+                        <a th:href="@{/admin-institucional/cursadas/{id}(id=${cursada.id})}">
+                            Ver detalle
+                        </a>
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>
+

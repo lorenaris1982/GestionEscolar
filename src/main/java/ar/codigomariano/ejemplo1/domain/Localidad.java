@@ -4,14 +4,10 @@ package ar.codigomariano.ejemplo1.domain;
 import jakarta.persistence.*;
 
 @Entity
-@Table(
-    name = "localidad",
-    uniqueConstraints = {
-        @UniqueConstraint(
-            columnNames = {"nombre", "provincia_id"}
-        )
-    }
-)
+@Table( name = "localidad")
+    
+    
+
 public class Localidad {
 
     @Id
@@ -20,6 +16,9 @@ public class Localidad {
 
     @Column(nullable = false, length = 120)
     private String nombre;
+
+    @Column(name = "codigo_georef", unique = true, length = 20)
+    private String codigoGeoref;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "provincia_id", nullable = false)
@@ -31,9 +30,21 @@ public class Localidad {
     protected Localidad() {
     }
 
+    // Constructor existente.
     public Localidad(String nombre, Provincia provincia) {
         this.nombre = nombre;
         this.provincia = provincia;
+    }
+
+    // Constructor para importar localidades desde Georef.
+    public Localidad(
+            String nombre,
+            Provincia provincia,
+            String codigoGeoref) {
+
+        this.nombre = nombre;
+        this.provincia = provincia;
+        this.codigoGeoref = codigoGeoref;
     }
 
     public Long getId() {
@@ -46,6 +57,14 @@ public class Localidad {
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
+    }
+
+    public String getCodigoGeoref() {
+        return codigoGeoref;
+    }
+
+    public void setCodigoGeoref(String codigoGeoref) {
+        this.codigoGeoref = codigoGeoref;
     }
 
     public Provincia getProvincia() {
@@ -64,4 +83,5 @@ public class Localidad {
         this.activa = activa;
     }
 }
+
 

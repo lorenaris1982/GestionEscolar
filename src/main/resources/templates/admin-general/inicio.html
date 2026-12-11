@@ -1,0 +1,416 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión Escolar | Administrador General</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            color: #253047;
+        }
+
+        header {
+            background: #172b4d;
+            color: white;
+            padding: 22px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 23px;
+        }
+
+        header p {
+            margin: 6px 0 0;
+            color: #d5deeb;
+        }
+
+        main {
+            max-width: 1250px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .seccion {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #172b4d;
+        }
+
+        .resumen {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .tarjeta {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            border-left: 5px solid #315b91;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .tarjeta h3 {
+            margin: 0 0 12px;
+            font-size: 14px;
+            color: #65738b;
+        }
+
+        .tarjeta strong {
+            font-size: 28px;
+        }
+
+        .campo {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccd3df;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        button, .boton {
+            display: inline-block;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            text-decoration: none;
+            margin: 3px;
+        }
+
+        .primario {
+            background: #24558a;
+            color: white;
+        }
+
+        .secundario {
+            background: #e5eaf1;
+            color: #253047;
+        }
+
+        .peligro {
+            background: #b93b45;
+            color: white;
+        }
+
+        .exito {
+            background: #25835a;
+            color: white;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e5e9ef;
+        }
+
+        th {
+            background: #edf1f7;
+            color: #34445d;
+        }
+
+        .estado {
+            font-weight: bold;
+        }
+
+        .activo {
+            color: #25835a;
+        }
+
+        .inactivo {
+            color: #b93b45;
+        }
+
+        .mensaje {
+            background: #e2f4e9;
+            color: #216b42;
+            padding: 13px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .acciones form {
+            display: inline-block;
+        }
+
+        .acciones {
+            white-space: nowrap;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #718096;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>Gestión Escolar</h1>
+        <p>Panel de Administración General</p>
+    </div>
+
+    <div>
+        <strong th:text="${administrador.nombre + ' ' + administrador.apellido}">
+            Administrador General
+        </strong>
+
+        <form th:action="@{/logout}" method="post" style="display:inline;">
+            <button type="submit" class="secundario">Cerrar sesión</button>
+        </form>
+    </div>
+</header>
+
+<main>
+
+    <div th:if="${mensaje}" class="mensaje" th:text="${mensaje}"></div>
+
+    <section class="resumen">
+
+        <div class="tarjeta">
+            <h3>Total de instituciones</h3>
+            <strong th:text="${#lists.size(instituciones)}">0</strong>
+        </div>
+
+        <div class="tarjeta">
+            <h3>Instituciones activas</h3>
+            <strong th:text="${#lists.size(instituciones.?[activa])}">0</strong>
+        </div>
+
+        <div class="tarjeta">
+            <h3>Instituciones suspendidas</h3>
+            <strong th:text="${#lists.size(instituciones.?[!activa])}">0</strong>
+        </div>
+
+        <div class="tarjeta">
+            <h3>Organizaciones</h3>
+            <strong th:text="${#lists.size(organizaciones)}">0</strong>
+        </div>
+
+    </section>
+
+    <section class="seccion">
+
+        <h2>Registrar institución</h2>
+
+        <form th:action="@{/admin-general/instituciones/registrar}"
+              method="post">
+
+            <div class="campo">
+                <label for="nombre">Nombre de la institución</label>
+                <input type="text" id="nombre" name="nombre"
+                       maxlength="150" required>
+            </div>
+
+            <div class="campo">
+                <label for="codigoInstitucional">Código institucional</label>
+                <input type="text" id="codigoInstitucional"
+                       name="codigoInstitucional" maxlength="50">
+            </div>
+
+            <div class="campo">
+                <label for="tipoGestion">Tipo de gestión</label>
+                <select id="tipoGestion" name="tipoGestion" required>
+                    <option value="">Seleccionar tipo</option>
+                    <option value="PUBLICA">Pública</option>
+                    <option value="PRIVADA">Privada</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="organizacionId">Organización educativa</label>
+                <select id="organizacionId" name="organizacionId" required>
+                    <option value="">Seleccionar organización</option>
+
+                    <option th:each="organizacion : ${organizaciones}"
+                            th:value="${organizacion.id}"
+                            th:text="${organizacion.nombre}">
+                    </option>
+                </select>
+            </div>
+
+            <button type="submit" class="primario">
+                Registrar institución
+            </button>
+
+        </form>
+
+    </section>
+    
+
+<section class="seccion">
+
+    <h2>Administración de usuarios</h2>
+
+    <p>
+        Desde aquí podés gestionar las personas responsables
+        de administrar la organización educativa.
+    </p>
+
+    <a class="boton primario"
+       th:href="@{/admin-general/administradores-organizacion}">
+        Administradores de Organización
+    </a>
+
+</section>
+
+<section class="seccion">
+
+    <h2>Auditoría del sistema</h2>
+
+    <p>
+        Consultá el historial global de movimientos, cambios
+        de perfiles y acciones realizadas en todas las instituciones.
+    </p>
+
+    <a class="boton primario"
+       th:href="@{/admin-general/historial}">
+        Consultar historial global
+    </a>
+
+</section>
+
+
+    <section class="seccion">
+
+        <h2>Instituciones registradas</h2>
+
+        <div class="tabla-contenedor">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Código</th>
+                        <th>Tipo de gestión</th>
+                        <th>Organización</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="institucion : ${instituciones}">
+
+                        <td th:text="${institucion.id}"></td>
+
+                        <td th:text="${institucion.nombre}"></td>
+
+                        <td th:text="${institucion.codigoInstitucional != null
+                            ? institucion.codigoInstitucional : '-'}"></td>
+
+                        <td th:text="${institucion.tipoGestion}"></td>
+
+                        <td th:text="${institucion.organizacion.nombre}"></td>
+
+                        <td>
+                            <span th:if="${institucion.activa}"
+                                  class="estado activo">
+                                Activa
+                            </span>
+
+                            <span th:unless="${institucion.activa}"
+                                  class="estado inactivo">
+                                Suspendida
+                            </span>
+                        </td>
+
+                        <td class="acciones">
+
+                            <a class="boton secundario"
+                               th:href="@{/admin-general/instituciones/{id}(id=${institucion.id})}">
+                                Consultar
+                            </a>
+
+                            <form th:if="${institucion.activa}"
+                                  th:action="@{/admin-general/instituciones/{id}/suspender(id=${institucion.id})}"
+                                  method="post">
+
+                                <button type="submit" class="peligro">
+                                    Suspender
+                                </button>
+                            </form>
+
+                            <form th:unless="${institucion.activa}"
+                                  th:action="@{/admin-general/instituciones/{id}/reactivar(id=${institucion.id})}"
+                                  method="post">
+
+                                <button type="submit" class="exito">
+                                    Reactivar
+                                </button>
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(instituciones)}">
+                        <td colspan="7">
+                            Todavía no hay instituciones registradas.
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    Gestión Escolar - Administración General
+</footer>
+
+</body>
+</html>

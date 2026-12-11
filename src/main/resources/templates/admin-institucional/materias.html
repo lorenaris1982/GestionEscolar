@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gestión de materias</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Gestión de materias</h1>
+                <p>Administración de las materias de la institución</p>
+            </div>
+
+            <a th:href="@{/admin-institucional}"
+               class="btn-volver">
+                Menú principal
+            </a>
+        </header>
+
+        <section class="contenido-principal">
+
+            <div class="modulo-card">
+
+                <div class="datos-plan">
+                    <p>
+                        <strong>Institución:</strong>
+                        <span th:text="${nombreInstitucion}"></span>
+                    </p>
+                </div>
+
+                <div th:if="${mensajeExito}" class="mensaje-exito">
+                    <p th:text="${mensajeExito}"></p>
+                </div>
+
+                <div th:if="${mensajeError}" class="mensaje-error">
+                    <p th:text="${mensajeError}"></p>
+                </div>
+
+                <div class="acciones-superiores">
+                    <a th:href="@{/admin-institucional/materias/nueva}"
+                       class="btn-principal">
+                        Registrar nueva materia
+                    </a>
+                </div>
+
+                <h2>Materias registradas</h2>
+
+                <div th:if="${#lists.isEmpty(materias)}"
+                     class="mensaje-informativo">
+                    Todavía no hay materias registradas.
+                </div>
+
+                <div class="tabla-contenedor"
+                     th:unless="${#lists.isEmpty(materias)}">
+
+                    <table class="tabla-datos">
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Código</th>
+                                <th>Nombre</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="materia : ${materias}">
+
+                                <td th:text="${materia.id}"></td>
+
+                                <td th:text="${materia.codigo != null
+                                    ? materia.codigo : 'Sin código'}"></td>
+
+                                <td th:text="${materia.nombre}"></td>
+
+                                <td>
+                                    <span th:if="${materia.activa}"
+                                          class="estado-activo">
+                                        Activa
+                                    </span>
+
+                                    <span th:unless="${materia.activa}"
+                                          class="estado-inactivo">
+                                        Inactiva
+                                    </span>
+                                </td>
+
+                                <td class="acciones-tabla">
+
+                                    <a th:href="@{/admin-institucional/materias/{id}/editar(id=${materia.id})}"
+                                       class="btn-secundario">
+                                        Editar
+                                    </a>
+
+                                    <form th:if="${materia.activa}"
+                                          th:action="@{/admin-institucional/materias/{id}/desactivar(id=${materia.id})}"
+                                          method="post"
+                                          style="display:inline;">
+
+                                        <button type="submit"
+                                                class="btn-secundario">
+                                            Desactivar
+                                        </button>
+                                    </form>
+
+                                    <form th:unless="${materia.activa}"
+                                          th:action="@{/admin-institucional/materias/{id}/reactivar(id=${materia.id})}"
+                                          method="post"
+                                          style="display:inline;">
+
+                                        <button type="submit"
+                                                class="btn-secundario">
+                                            Reactivar
+                                        </button>
+                                    </form>
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
+

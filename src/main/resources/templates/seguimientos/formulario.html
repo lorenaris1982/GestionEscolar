@@ -1,0 +1,297 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar seguimiento | Gestión Escolar</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <style>
+        .contenido {
+            padding: 25px;
+        }
+
+        .formulario, .datos-alumno {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.06);
+        }
+
+        .campo {
+            margin-bottom: 20px;
+        }
+
+        .campo label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .campo input,
+        .campo select,
+        .campo textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccd2df;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            font-size: 15px;
+        }
+
+        .campo textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 6px;
+            background: #1e2b4a;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .boton:hover {
+            background: #34466d;
+        }
+
+        .secundario {
+            background: #6c757d;
+        }
+
+        .dato {
+            margin: 9px 0;
+        }
+
+        .obligatorio {
+            color: #b02a37;
+        }
+
+        .ayuda {
+            color: #657087;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h2>Gestión Escolar</h2>
+            <p>Registro de seguimiento</p>
+        </div>
+
+        <nav>
+            <a th:if="${rolVista == 'profesor'}"
+               th:href="@{/seguimientos/profesor}">
+                Volver a seguimientos
+            </a>
+
+            <a th:if="${rolVista == 'preceptor'}"
+               th:href="@{/seguimientos/preceptor}">
+                Volver a seguimientos
+            </a>
+
+            <a th:if="${rolVista == 'profesor'}"
+               th:href="@{/profesor}">
+                Panel principal
+            </a>
+
+            <a th:if="${rolVista == 'preceptor'}"
+               th:href="@{/preceptor}">
+                Panel principal
+            </a>
+        </nav>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Registrar seguimiento</h1>
+                <p th:text="${institucion.nombre}"></p>
+            </div>
+
+            <span class="estado" th:text="${rolVista}"></span>
+        </header>
+
+        <div class="contenido">
+
+            <section class="datos-alumno">
+                <h2>Datos del alumno</h2>
+
+                <p class="dato">
+                    <strong>Apellido:</strong>
+                    <span th:text="${integracion.inscripcion.alumno.perfilUsuario.identidadUsuario.apellido}"></span>
+                </p>
+
+                <p class="dato">
+                    <strong>Nombre:</strong>
+                    <span th:text="${integracion.inscripcion.alumno.perfilUsuario.identidadUsuario.nombre}"></span>
+                </p>
+
+                <p class="dato">
+                    <strong>Grupo académico:</strong>
+                    <span th:text="${integracion.grupoAcademico.nombre}"></span>
+                </p>
+
+                <p class="dato">
+                    <strong>Período lectivo:</strong>
+                    <span th:text="${integracion.inscripcion.periodoLectivo.nombre}"></span>
+                </p>
+
+                <p class="dato">
+                    <strong>Ingreso al grupo:</strong>
+                    <span th:text="${#temporals.format(integracion.fechaIngreso, 'dd/MM/yyyy')}"></span>
+                </p>
+
+                <p class="dato" th:if="${integracion.fechaEgreso != null}">
+                    <strong>Egreso del grupo:</strong>
+                    <span th:text="${#temporals.format(integracion.fechaEgreso, 'dd/MM/yyyy')}"></span>
+                </p>
+            </section>
+
+            <section class="formulario">
+
+                <h2>Información del seguimiento</h2>
+
+                <form method="post"
+                      th:action="${rolVista == 'profesor'}
+                          ? @{/seguimientos/profesor/registrar}
+                          : @{/seguimientos/preceptor/registrar}">
+
+                    <input type="hidden"
+                           th:name="${_csrf.parameterName}"
+                           th:value="${_csrf.token}">
+
+                    <input type="hidden"
+                           name="integracionId"
+                           th:value="${integracion.id}">
+
+                    <div class="campo">
+                        <label for="fecha">
+                            Fecha del seguimiento
+                            <span class="obligatorio">*</span>
+                        </label>
+
+                        <input type="date"
+                               id="fecha"
+                               name="fecha"
+                               th:value="${fechaActual}"
+                               th:min="${integracion.fechaIngreso}"
+                               th:max="${integracion.fechaEgreso != null
+                                   ? integracion.fechaEgreso : fechaActual}"
+                               required>
+
+                        <p class="ayuda">
+                            La fecha debe corresponder al período en que
+                            el alumno estuvo integrado al grupo.
+                        </p>
+                    </div>
+
+                    <div class="campo">
+                        <label for="dimension">
+                            Dimensión de seguimiento
+                            <span class="obligatorio">*</span>
+                        </label>
+
+                        <select id="dimension"
+                                name="dimension"
+                                required>
+
+                            <option value="">Seleccionar dimensión</option>
+
+                            <option th:each="dimension : ${dimensiones}"
+                                    th:value="${dimension}"
+                                    th:text="${#strings.replace(dimension.name(), '_', ' ')}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label for="tipoRegistro">
+                            Tipo de registro
+                            <span class="obligatorio">*</span>
+                        </label>
+
+                        <select id="tipoRegistro"
+                                name="tipoRegistro"
+                                required>
+
+                            <option value="">Seleccionar tipo</option>
+
+                            <option th:each="tipo : ${tiposRegistro}"
+                                    th:value="${tipo}"
+                                    th:text="${#strings.replace(tipo.name(), '_', ' ')}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label for="descripcion">
+                            Descripción del seguimiento
+                            <span class="obligatorio">*</span>
+                        </label>
+
+                        <textarea id="descripcion"
+                                  name="descripcion"
+                                  maxlength="2000"
+                                  placeholder="Describí la observación, el avance, el logro, la dificultad o la intervención realizada..."
+                                  required></textarea>
+
+                        <p class="ayuda">
+                            Máximo 2.000 caracteres.
+                        </p>
+                    </div>
+
+                    <div class="acciones">
+
+                        <button type="submit" class="boton">
+                            Guardar seguimiento
+                        </button>
+
+                        <a class="boton secundario"
+                           th:if="${rolVista == 'profesor'}"
+                           th:href="@{/seguimientos/profesor}">
+                            Cancelar
+                        </a>
+
+                        <a class="boton secundario"
+                           th:if="${rolVista == 'preceptor'}"
+                           th:href="@{/seguimientos/preceptor}">
+                            Cancelar
+                        </a>
+
+                    </div>
+
+                </form>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+</body>
+</html>

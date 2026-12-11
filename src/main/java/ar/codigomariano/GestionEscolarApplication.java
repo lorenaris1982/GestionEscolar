@@ -2,13 +2,16 @@
 package ar.codigomariano;
 
 import org.springframework.boot.CommandLineRunner;
+
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
-import ar.codigomariano.service.AlumnoService;
 import ar.codigomariano.service.AdministradorGeneralService;
+import ar.codigomariano.service.PaisService;
+
+import ar.codigomariano.ejemplo1.domain.IdentidadUsuario;
+import ar.codigomariano.service.IdentidadUsuarioService;
 
 @SpringBootApplication
 public class GestionEscolarApplication {
@@ -19,12 +22,18 @@ public class GestionEscolarApplication {
 
     @Bean
     CommandLineRunner ejecutar(
-            AlumnoService alumnoService,
+            PaisService paisService,
             AdministradorGeneralService administradorGeneralService,
-            PasswordEncoder passwordEncoder) {
+            IdentidadUsuarioService identidadUsuarioService) {
+    	
+    	
 
         return args -> {
 
+            // Inicializar Argentina y su organización.
+            paisService.inicializarArgentina();
+
+            // Crear el Administrador General si todavía no existe.
             String dni = System.getenv("ADMIN_GENERAL_DNI");
             String contrasena = System.getenv("ADMIN_GENERAL_PASSWORD");
             String nombre = System.getenv("ADMIN_GENERAL_NOMBRE");
@@ -33,38 +42,39 @@ public class GestionEscolarApplication {
             if (dni != null && contrasena != null
                     && nombre != null && apellido != null) {
 
-                if (administradorGeneralService
-                        .buscarPorDni(dni).isEmpty()) {
+                if (administradorGeneralService.buscarPorDni(dni).isEmpty()) {
 
-                    administradorGeneralService
-                            .crearAdministradorGeneral(
-                                    nombre,
-                                    apellido,
-                                    dni,
-                                    contrasena);
+                    administradorGeneralService.crearAdministradorGeneral(
+                            nombre,
+                            apellido,
+                            dni,
+                            contrasena
+                    );
 
                     System.out.println(
-                            "Administrador General creado correctamente.");
+                            "Administrador General creado correctamente."
+                    );
+
                 } else {
                     System.out.println(
-                            "El Administrador General ya existe.");
+                            "El Administrador General ya existe."
+                    );
                 }
 
             } else {
                 System.out.println(
-                        "Datos iniciales del administrador no configurados.");
-            }
-
-            System.out.println("=== ALUMNOS EN LA BASE DE DATOS ===");
-
-            alumnoService.listarTodos().forEach(a -> {
-                System.out.println(
-                        a.getId() + " - " +
-                        a.getNombre() + " " +
-                        a.getApellido() +
-                        " - DNI: " + a.getDni()
+                        "Datos iniciales del administrador no configurados."
                 );
-            });
+            }
+            
+            IdentidadUsuario identidad = identidadUsuarioService.obtenerOCrearIdentidad(
+        	        "87654321",
+        	        "Clave123"
+        	);
+
+        	System.out.println(
+        	        "Usuario de prueba disponible: " + identidad.getDni()
+        	);
         };
     }
 }

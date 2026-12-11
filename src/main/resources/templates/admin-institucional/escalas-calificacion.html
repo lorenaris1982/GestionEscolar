@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Escalas de calificación | Gestión Escolar</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Escalas de calificación</h1>
+                <p>Administración de los sistemas de evaluación institucionales</p>
+            </div>
+
+            <a th:href="@{/admin-institucional}"
+               class="btn-volver">
+                Menú principal
+            </a>
+        </header>
+
+        <section class="contenido-principal">
+
+            <div class="modulo-card">
+
+                <p>
+                    Administrá los sistemas de evaluación de tu institución.
+                    Podés consultar las configuraciones por nivel educativo
+                    y administrar las escalas y sus valores.
+                </p>
+
+                <div class="datos-plan">
+                    <p>
+                        <strong>Institución:</strong>
+                        <span th:text="${nombreInstitucion}"></span>
+                    </p>
+                </div>
+
+                <div th:if="${mensajeExito}"
+                     class="mensaje-exito"
+                     th:text="${mensajeExito}">
+                </div>
+
+                <div th:if="${mensajeError}"
+                     class="mensaje-error"
+                     th:text="${mensajeError}">
+                </div>
+
+                <div class="acciones-superiores">
+
+                    <a class="btn-principal"
+                       th:href="@{/admin-institucional/escalas-calificacion/nueva}">
+                        + Nueva configuración
+                    </a>
+
+                </div>
+
+                <h2>Configuraciones de evaluación</h2>
+
+                <div class="tabla-contenedor">
+
+                    <table class="tabla-datos">
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Nivel educativo</th>
+                                <th>Tipo de escala</th>
+                                <th>Vigencia desde</th>
+                                <th>Vigencia hasta</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="configuracion : ${configuraciones}">
+
+                                <td th:text="${configuracion.id}"></td>
+
+                                <td th:text="${configuracion.nombre}"></td>
+
+                                <td th:text="${configuracion.nivelEducativo}"></td>
+
+                                <td th:text="${configuracion.tipoEscala}"></td>
+
+                                <td th:text="${configuracion.fechaVigenciaDesde}"></td>
+
+                                <td th:text="${configuracion.fechaVigenciaHasta != null
+                                    ? configuracion.fechaVigenciaHasta : '-'}"></td>
+
+                                <td>
+                                    <span th:if="${configuracion.activa}"
+                                          class="estado-activo">
+                                        Activa
+                                    </span>
+
+                                    <span th:unless="${configuracion.activa}"
+                                          class="estado-inactivo">
+                                        Inactiva
+                                    </span>
+                                </td>
+
+                                <td class="acciones-tabla">
+
+                                    <a th:if="${configuracion.activa}"
+                                       class="btn-principal"
+                                       th:href="@{/admin-institucional/escalas-calificacion/{id}(id=${configuracion.id})}">
+                                        Administrar escalas
+                                    </a>
+
+                                    <form th:if="${configuracion.activa}"
+                                          class="form-accion"
+                                          method="post"
+                                          th:action="@{/admin-institucional/escalas-calificacion/{id}/desactivar(id=${configuracion.id})}">
+
+                                        <button type="submit"
+                                                class="btn-secundario"
+                                                onclick="return confirm('¿Querés desactivar esta configuración?')">
+                                            Desactivar
+                                        </button>
+
+                                    </form>
+
+                                    <form th:unless="${configuracion.activa}"
+                                          class="form-accion"
+                                          method="post"
+                                          th:action="@{/admin-institucional/escalas-calificacion/{id}/reactivar(id=${configuracion.id})}">
+
+                                        <button type="submit"
+                                                class="btn-secundario">
+                                            Reactivar
+                                        </button>
+
+                                    </form>
+
+                                </td>
+
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(configuraciones)}">
+
+                                <td colspan="8"
+                                    class="mensaje-informativo">
+                                    Todavía no hay configuraciones de evaluación
+                                    registradas para esta institución.
+                                    Utilizá «Nueva configuración» para comenzar.
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

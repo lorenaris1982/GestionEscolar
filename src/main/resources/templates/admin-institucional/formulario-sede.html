@@ -1,0 +1,405 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${modoEdicion}
+        ? 'Editar sede | Gestión Escolar'
+        : 'Registrar sede | Gestión Escolar'">
+        Gestión de sedes
+    </title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px 20px;
+            background: #f3f5f9;
+            font-family: Arial, sans-serif;
+            color: #263445;
+        }
+
+        .contenedor {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        .panel {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+        }
+
+        h1 {
+            color: #24476b;
+            margin-top: 0;
+        }
+
+        .descripcion {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .institucion {
+            margin: 20px 0;
+            padding: 15px;
+            background: #eef2ff;
+            border-radius: 7px;
+        }
+
+        .formulario {
+            margin-top: 25px;
+            padding: 25px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+        }
+
+        .campo {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+            color: #34445b;
+        }
+
+        input, select {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+            background: white;
+        }
+
+        .nota {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .mensaje {
+            margin: 15px 0;
+            padding: 13px;
+            border-radius: 6px;
+            background: #fdecec;
+            color: #bd3542;
+        }
+
+        .botones {
+            margin-top: 25px;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            background: #24476b;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+            text-decoration: none;
+            margin-right: 8px;
+        }
+
+        .boton:hover {
+            background: #183653;
+        }
+
+        .secundario {
+            background: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="contenedor">
+
+    <section class="panel">
+
+        <h1 th:text="${modoEdicion}
+            ? 'Editar sede'
+            : 'Registrar nueva sede'">
+            Registrar nueva sede
+        </h1>
+
+        <p class="descripcion">
+            Completá los datos correspondientes a la sede
+            de tu institución.
+        </p>
+
+        <div class="institucion">
+            <strong>Institución:</strong>
+            <span th:text="${nombreInstitucion}"></span>
+        </div>
+
+        <div th:if="${mensajeError}"
+             class="mensaje"
+             th:text="${mensajeError}">
+        </div>
+
+        <!-- =========================================
+             SELECCIÓN DE PROVINCIA
+             ========================================= -->
+
+        <form method="get"
+              th:action="${modoEdicion}
+                ? @{/admin-institucional/sedes/{id}/editar(id=${sede.id})}
+                : @{/admin-institucional/sedes/registrar}">
+
+            <div class="campo">
+
+                <label for="provinciaId">Provincia</label>
+
+                <select id="provinciaId"
+                        name="provinciaId"
+                        required
+                        onchange="this.form.submit()">
+
+                    <option value="">
+                        Seleccionar provincia
+                    </option>
+
+                    <option th:each="provincia : ${provincias}"
+                            th:value="${provincia.id}"
+                            th:text="${provincia.nombre}"
+                            th:selected="${provinciaSeleccionada != null
+                                and provincia.id == provinciaSeleccionada}">
+                    </option>
+
+                </select>
+
+            </div>
+
+            <noscript>
+                <button type="submit" class="boton">
+                    Cargar localidades
+                </button>
+            </noscript>
+
+        </form>
+
+        <!-- =========================================
+             FORMULARIO DE REGISTRO O EDICIÓN
+             ========================================= -->
+
+        <form th:if="${modoEdicion}"
+              th:action="@{/admin-institucional/sedes/{id}/editar(id=${sede.id})}"
+              method="post"
+              class="formulario">
+
+            <div class="campo">
+
+                <label for="nombre">Nombre de la sede</label>
+
+                <input type="text"
+                       id="nombre"
+                       name="nombre"
+                       maxlength="150"
+                       required
+                       th:value="${sede.nombre}"
+                       placeholder="Ejemplo: Sede Central">
+
+            </div>
+
+            <div class="campo">
+
+                <label for="localidadId">Localidad</label>
+
+                <select id="localidadId"
+                        name="localidadId"
+                        required
+                        th:disabled="${#lists.isEmpty(localidades)}">
+
+                    <option value="">
+                        Seleccionar localidad
+                    </option>
+
+                    <option th:each="localidad : ${localidades}"
+                            th:value="${localidad.id}"
+                            th:text="${localidad.nombre}"
+                            th:selected="${localidad.id == sede.localidad.id}">
+                    </option>
+
+                </select>
+
+                <p class="nota"
+                   th:if="${#lists.isEmpty(localidades)}">
+                    Primero seleccioná una provincia para cargar
+                    sus localidades.
+                </p>
+
+            </div>
+
+            <div class="campo">
+
+                <label for="direccion">Dirección</label>
+
+                <input type="text"
+                       id="direccion"
+                       name="direccion"
+                       maxlength="200"
+                       required
+                       th:value="${sede.direccion}"
+                       placeholder="Calle y número">
+
+            </div>
+
+            <div class="campo">
+
+                <label for="telefono">Teléfono</label>
+
+                <input type="text"
+                       id="telefono"
+                       name="telefono"
+                       maxlength="30"
+                       th:value="${sede.telefono}">
+
+            </div>
+
+            <div class="campo">
+
+                <label for="email">Correo electrónico</label>
+
+                <input type="email"
+                       id="email"
+                       name="email"
+                       maxlength="150"
+                       th:value="${sede.email}">
+
+            </div>
+
+            <div class="botones">
+
+                <button type="submit"
+                        class="boton"
+                        th:disabled="${#lists.isEmpty(localidades)}">
+                    Guardar cambios
+                </button>
+
+                <a class="boton secundario"
+                   th:href="@{/admin-institucional/sedes}">
+                    Cancelar
+                </a>
+
+            </div>
+
+        </form>
+
+        <!-- =========================================
+             FORMULARIO DE REGISTRO
+             ========================================= -->
+
+        <form th:unless="${modoEdicion}"
+              th:action="@{/admin-institucional/sedes/registrar}"
+              method="post"
+              class="formulario">
+
+            <div class="campo">
+
+                <label for="nombreNuevo">Nombre de la sede</label>
+
+                <input type="text"
+                       id="nombreNuevo"
+                       name="nombre"
+                       maxlength="150"
+                       required
+                       placeholder="Ejemplo: Sede Central">
+
+            </div>
+
+            <div class="campo">
+
+                <label for="localidadNueva">Localidad</label>
+
+                <select id="localidadNueva"
+                        name="localidadId"
+                        required
+                        th:disabled="${#lists.isEmpty(localidades)}">
+
+                    <option value="">
+                        Seleccionar localidad
+                    </option>
+
+                    <option th:each="localidad : ${localidades}"
+                            th:value="${localidad.id}"
+                            th:text="${localidad.nombre}">
+                    </option>
+
+                </select>
+
+                <p class="nota"
+                   th:if="${#lists.isEmpty(localidades)}">
+                    Primero seleccioná una provincia para cargar
+                    sus localidades.
+                </p>
+
+            </div>
+
+            <div class="campo">
+
+                <label for="direccionNueva">Dirección</label>
+
+                <input type="text"
+                       id="direccionNueva"
+                       name="direccion"
+                       maxlength="200"
+                       required
+                       placeholder="Calle y número">
+
+            </div>
+
+            <div class="campo">
+
+                <label for="telefonoNuevo">Teléfono</label>
+
+                <input type="text"
+                       id="telefonoNuevo"
+                       name="telefono"
+                       maxlength="30">
+
+            </div>
+
+            <div class="campo">
+
+                <label for="emailNuevo">Correo electrónico</label>
+
+                <input type="email"
+                       id="emailNuevo"
+                       name="email"
+                       maxlength="150">
+
+            </div>
+
+            <div class="botones">
+
+                <button type="submit"
+                        class="boton"
+                        th:disabled="${#lists.isEmpty(localidades)}">
+                    Registrar sede
+                </button>
+
+                <a class="boton secundario"
+                   th:href="@{/admin-institucional/sedes}">
+                    Cancelar
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+</body>
+</html>

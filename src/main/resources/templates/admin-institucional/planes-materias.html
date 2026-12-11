@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Materias por plan de estudio</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Administrar materias por plan de estudio</h1>
+                <p>Gestión de las estructuras curriculares de la institución</p>
+            </div>
+
+            <a th:href="@{/admin-institucional}"
+               class="btn-volver">
+                Menú principal
+            </a>
+        </header>
+
+        <section class="contenido-principal">
+
+            <div class="modulo-card">
+
+                <p>
+                    <strong>Institución:</strong>
+                    <span th:text="${nombreInstitucion}"></span>
+                </p>
+
+                <div th:if="${mensajeExito}" class="mensaje-exito">
+                    <p th:text="${mensajeExito}"></p>
+                </div>
+
+                <div th:if="${mensajeError}" class="mensaje-error">
+                    <p th:text="${mensajeError}"></p>
+                </div>
+
+                <h2>Planes de estudio registrados</h2>
+
+                <div th:if="${#lists.isEmpty(planes)}"
+                     class="mensaje-informativo">
+                    No hay planes de estudio registrados.
+                </div>
+
+                <div class="tabla-contenedor"
+                     th:unless="${#lists.isEmpty(planes)}">
+
+                    <table class="tabla-datos">
+
+                        <thead>
+                            <tr>
+                                <th>Nombre del plan</th>
+                                <th>Código</th>
+                                <th>Versión</th>
+                                <th>Oferta educativa</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="plan : ${planes}">
+
+                                <td th:text="${plan.nombre}"></td>
+
+                                <td th:text="${plan.codigo != null
+                                    ? plan.codigo : '-'}"></td>
+
+                                <td th:text="${plan.version}"></td>
+
+                                <td th:text="${plan.ofertaEducativa.nivelEducativo}"></td>
+
+                                <td>
+                                    <span th:text="${plan.estado}"></span>
+                                </td>
+
+                                <td>
+                                    <a th:href="@{/admin-institucional/planes-estudio/{id}/materias(id=${plan.id})}"
+                                       class="btn-principal">
+                                        Administrar materias
+                                    </a>
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
+

@@ -18,8 +18,12 @@ public class AdministradorGeneral extends Usuario {
     }
 
     // Constructor para crear un administrador
-    public AdministradorGeneral(String nombre, String apellido,
-                                String dni, String contrasena) {
+    public AdministradorGeneral(
+            String nombre,
+            String apellido,
+            String dni,
+            String contrasena) {
+
         super(nombre, apellido, dni);
         this.contrasena = contrasena;
     }
@@ -32,8 +36,8 @@ public class AdministradorGeneral extends Usuario {
         this.contrasena = contrasena;
     }
 
-    @Override
     public void mostrarRol() {
-        System.out.println( "Administrador General");
+        System.out.println("Administrador General");
     }
 }
+

@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Institucional | Gestión Escolar</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            <h2>Gestión Escolar</h2>
+            <p>Sistema de administración educativa</p>
+        </div>
+
+        <nav>
+            <a th:href="@{/admin-institucional}">Panel principal</a>
+            <a th:href="@{/admin-institucional/usuarios}">Usuarios</a>
+            <a th:href="@{/admin-institucional/sedes}">Sedes</a>
+            <a th:href="@{/admin-institucional/ofertas-educativas}">Ofertas educativas</a>
+            <a th:href="@{/admin-institucional/profesores}">Profesores</a>
+            <a th:href="@{/admin-institucional/materias}">Materias</a>
+            <a th:href="@{/admin-institucional/planes-estudio}">Planes de estudio</a>
+            <a th:href="@{/admin-institucional/planes-estudio/materias}">Materias de planes</a>
+            <a th:href="@{/admin-institucional/periodos-lectivos}">Períodos lectivos</a>
+            <a th:href="@{/admin-institucional/grupos-academicos}">Grupos académicos</a>
+            <a th:href="@{/admin-institucional/inscripciones}">Inscripciones</a>
+            <a th:href="@{/admin-institucional/integraciones-grupos}">Integración a grupos</a>
+            <a th:href="@{/admin-institucional/cursadas}">Cursadas</a>
+            <a th:href="@{/admin-institucional/asignaciones-docentes}">Asignaciones docentes</a>
+            <a th:href="@{/admin-institucional/asignaciones-preceptor}">Asignaciones de preceptores</a>
+            <a th:href="@{/admin-institucional/escalas-calificacion}">Escalas de calificación</a>
+            <a th:href="@{/admin-institucional/evaluaciones}">Evaluaciones</a>
+            <a th:href="@{/mi-cuenta}">Mi cuenta</a>
+            <a th:href="@{/admin-institucional/historial}">Historial de auditoría</a>
+        </nav>
+
+        <form th:action="@{/logout}" method="post"> 
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+            <button type="submit">Cerrar sesión</button>
+        </form>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Panel institucional</h1>
+                <p>Administración y gestión de la institución educativa</p>
+            </div>
+
+            <div>
+                <strong th:text="${nombreAdministrador}">
+                    Administrador
+                </strong>
+                <p th:text="${nombreInstitucion}">
+                    Institución
+                </p>
+            </div>
+
+        </header>
+
+        <section class="page-header">
+            <h2>Bienvenido/a</h2>
+            <p>
+                Desde este panel podés administrar los recursos,
+                usuarios y procesos académicos de tu institución.
+            </p>
+        </section>
+
+        <section class="modulos-grid">
+
+            <a class="modulo-card" th:href="@{/admin-institucional/usuarios}">
+                <h3>Usuarios</h3>
+                <p>Administración de usuarios y perfiles institucionales.</p>
+            </a>
+
+            <a class="modulo-card" th:href="@{/admin-institucional/sedes}">
+                <h3>Sedes</h3>
+                <p>Consulta y administración de las sedes de la institución.</p>
+            </a>
+
+            <a class="modulo-card" th:href="@{/admin-institucional/ofertas-educativas}">
+                <h3>Ofertas educativas</h3>
+                <p>Gestión de niveles y ofertas educativas.</p>
+            </a>
+
+            <a class="modulo-card" th:href="@{/admin-institucional/profesores}">
+                <h3>Profesores</h3>
+                <p>Registro y administración de profesores.</p>
+            </a>
+
+            <a class="modulo-card" th:href="@{/admin-institucional/materias}">
+                <h3>Materias</h3>
+                <p>Administración de materias de la institución.</p>
+            </a>
+
+            <a class="modulo-card" th:href="@{/admin-institucional/planes-estudio}">
+                <h3>Planes de estudio</h3>
+                <p>Gestión de planes y sus versiones.</p>
+            </a>
+
+            <a class="modulo-card" th:href="@{/admin-institucional/planes-estudio/materias}">
+                <h3>Materias de planes</h3>
+                <p>Organización curricular y carga horaria.</p>
+            </a>
+
+            <a class="modulo-card" th:href="@{/admin-institucional/periodos-lectivos}">
+                <h3>Períodos lectivos</h3>
+                <p>Administración de ciclos y períodos académicos.</p>
+            </a>
+
+            <a class="modulo-card" th:href="@{/admin-institucional/grupos-academicos}">
+                <h3>Grupos académicos</h3>
+                <p>Gestión de salas, grados, años, divisiones y comisiones.</p>
+            </a>
+
+            <a class="modulo-card" th:href="@{/admin-institucional/inscripciones}">
+                <h3>Inscripciones</h3>
+                <p>Registro y seguimiento de inscripciones de alumnos.</p>
+            </a>
+
+            <a class="modulo-card" th:href="@{/admin-institucional/integraciones-grupos}">
+                <h3>Integración a grupos</h3>
+                <p>Asignación de alumnos inscriptos a grupos académicos y seguimiento de sus movimientos.</p>
+            </a>
+            <a class="modulo-card" th:href="@{/admin-institucional/cursadas}">
+               <h3>Cursadas</h3>
+               <p>Registro y seguimiento de las materias que cursa cada alumno.</p>
+            </a>
+            <a class="modulo-card" th:href="@{/admin-institucional/asignaciones-docentes}">
+                <h3>Asignaciones docentes</h3>
+                <p>Asignación de profesores a materias y grupos.</p>
+            </a>
+            <a class="modulo-card"
+   th:href="@{/admin-institucional/asignaciones-preceptor}">
+
+    <h3>Asignaciones de preceptores</h3>
+
+    <p>Asignación de preceptores a grupos académicos y períodos lectivos.</p>
+
+</a>
+     
+
+            <a class="modulo-card" th:href="@{/admin-institucional/escalas-calificacion}">
+                <h3>Escalas de calificación</h3>
+                <p>Configuración de escalas y valores de evaluación.</p>
+            </a>
+
+            <a class="modulo-card" th:href="@{/admin-institucional/evaluaciones}">
+                <h3>Evaluaciones</h3>
+                <p>Administración de evaluaciones académicas.</p>
+            </a>
+
+            <a class="modulo-card" th:href="@{/mi-cuenta}">
+                <h3>Mi cuenta</h3>
+                <p>Consulta de los datos de tu cuenta.</p>
+            </a>
+
+            <a class="modulo-card" th:href="@{/admin-institucional/historial}">
+                <h3>Historial de auditoría</h3>
+                <p>Consulta de los registros de actividad del sistema.</p>
+            </a>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

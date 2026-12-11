@@ -2,6 +2,7 @@
 package ar.codigomariano.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -29,6 +30,7 @@ import ar.codigomariano.repository.AsignacionCargoRepository;
 import ar.codigomariano.repository.IdentidadUsuarioRepository;
 import ar.codigomariano.repository.InstitucionRepository;
 import ar.codigomariano.repository.SedeRepository;
+import ar.codigomariano.ejemplo1.domain.TipoGestionInstitucion;
 
 @ExtendWith(MockitoExtension.class)
 class AsignacionCargoServiceTest {
@@ -50,10 +52,15 @@ class AsignacionCargoServiceTest {
 
     private Institucion crearInstitucion() {
         Pais pais = new Pais("Argentina", "ARG");
-        Organizacion organizacion =
-                new Organizacion("Organización de prueba", "PRIVADA", pais);
 
-        return new Institucion("Instituto de prueba", organizacion);
+        Organizacion organizacion =
+                new Organizacion("Organización de prueba", pais);
+
+        return new Institucion(
+                "Instituto de prueba",
+                organizacion,
+                TipoGestionInstitucion.PRIVADA
+        );
     }
 
     @Test
